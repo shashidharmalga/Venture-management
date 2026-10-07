@@ -1,0 +1,706 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import AppLayout from '@/components/AppLayout';
+
+export const PLOT_STATUS_OPTIONS = [
+  'Clear',
+  'Encroached',
+  'Disputed',
+  'Under Litigation',
+  'Available',
+  'Sold',
+];
+
+export const LRS_STATUS_OPTIONS = [
+  'Approved',
+  'Pending',
+  'Not Applied',
+  'Applied',
+  'Rejected',
+  'Under Verification',
+];
+
+export const FENCING_STATUS_OPTIONS = [
+  'Fenced',
+  'Not Fenced',
+  'Partially Fenced',
+  'Compound Wall',
+  'Poles Erected',
+  'Barbed Wire',
+];
+
+const PAYMENT_TYPES = ['MEMBERSHIP', 'SURVEY'] as const;
+
+interface PaymentEntry {
+  paymentType: 'MEMBERSHIP' | 'SURVEY';
+  payerName: string;
+  referenceNumber: string;
+  amount: string;
+  bank: string;
+  receiptDate: string;
+  referenceImages: string[];
+}
+
+export default function NewPlotPage() {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [payments, setPayments] = useState<PaymentEntry[]>([]);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  const [form, setForm] = useState({
+    serialNumber: '',
+    plotArea: '',
+    surveyNumber: '',
+    venture: '',
+    plotStatus: 'Clear',
+    lrsStatus: 'Pending',
+    fencingStatus: 'Not Fenced',
+    remarks: '',
+    ownerName: '',
+    ownerMobile: '',
+    residentOf: '',
+    representedBy: '',
+    representativeMobile: '',
+    relationWithOwner: 'Self',
+    saleDeedNumber: '',
+    saleDeedDate: '',
+    registrationOffice: '',
+    saleCount: '1',
+  });
+
+  const set = (key: string, val: string) => setForm((f) => ({ ...f, [key]: val }));
+
+  const addPayment = () =>
+    setPayments((p) => [
+      ...p,
+      {
+        paymentType: 'MEMBERSHIP',
+        payerName: form.ownerName || '',
+        referenceNumber: '',
+        amount: '',
+        bank: '',
+        receiptDate: new Date().toISOString().slice(0, 10),
+        referenceImages: [],
+      },
+    ]);
+
+  const removePayment = (i: number) => setPayments((p) => p.filter((_, idx) => idx !== i));
+
+  const setPayment = (i: number, key: keyof PaymentEntry, val: unknown) =>
+    setPayments((p) => p.map((entry, idx) => (idx === i ? { ...entry, [key]: val } : entry)));
+
+  const handleImageUpload = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    Array.from(files).forEach((file) => {
+      if (file.size > 5 * 1024 * 1024) {
+        alert(`File ${file.name} is too large (max 5MB)`);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          const dataUrl = reader.result;
+          setPayments((prev) =>
+            prev.map((entry, idx) =>
+              idx === index
+                ? { ...entry, referenceImages: [...(entry.referenceImages || []), dataUrl] }
+                : entry
+            )
+          );
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  };
+
+  const removePaymentImage = (paymentIndex: number, imgIndex: number) => {
+    setPayments((prev) =>
+      prev.map((entry, idx) =>
+        idx === paymentIndex
+          ? {
+              ...entry,
+              referenceImages: entry.referenceImages.filter((_, i) => i !== imgIndex),
+            }
+          : entry
+      )
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+
+    const body = {
+      ...form,
+      saleCount: form.saleCount ? parseInt(form.saleCount) : undefined,
+      payments: payments.map((p) => ({
+        paymentType: p.paymentType,
+        payerName: p.payerName || undefined,
+        referenceNumber: p.referenceNumber || undefined,
+        amount: p.amount ? parseFloat(p.amount) : undefined,
+        bank: p.bank || undefined,
+        receiptDate: p.receiptDate || undefined,
+        referenceImages: p.referenceImages,
+      })),
+    };
+
+    try {
+      const res = await fetch('/api/plots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Failed to create plot');
+        setSaving(false);
+        return;
+      }
+
+      router.push(`/plots/${data.plot.id}`);
+    } catch {
+      setError('Network error. Please try again.');
+      setSaving(false);
+    }
+  };
+
+  return (
+    <AppLayout>
+      <div style={{ maxWidth: '850px' }}>
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+          <Link href="/plots" className="btn btn-secondary btn-sm">
+            ← Back
+          </Link>
+          <h1 style={{ fontSize: '1.4rem', fontWeight: '700', color: '#0f172a', margin: 0 }}>
+            Add New Plot Record
+          </h1>
+        </div>
+
+        {error && (
+          <div
+            style={{
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              color: '#b91c1c',
+              borderRadius: '6px',
+              padding: '12px 16px',
+              marginBottom: '20px',
+              fontWeight: 500,
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          {/* Owner Details */}
+          <div className="detail-section" style={{ marginBottom: '20px' }}>
+            <div className="detail-section-header">Owner Details</div>
+            <div className="responsive-grid-2" style={{ padding: '16px' }}>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Owner Name *</label>
+                <input
+                  className="form-input"
+                  required
+                  value={form.ownerName}
+                  onChange={(e) => set('ownerName', e.target.value)}
+                  placeholder="Full name"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Owner Mobile</label>
+                <input
+                  className="form-input"
+                  value={form.ownerMobile}
+                  onChange={(e) => set('ownerMobile', e.target.value)}
+                  placeholder="Mobile number"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Resident Of</label>
+                <input
+                  className="form-input"
+                  value={form.residentOf}
+                  onChange={(e) => set('residentOf', e.target.value)}
+                  placeholder="City / Area"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Relation with Owner</label>
+                <input
+                  className="form-input"
+                  value={form.relationWithOwner}
+                  onChange={(e) => set('relationWithOwner', e.target.value)}
+                  placeholder="e.g. Self, Son, Wife"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Represented By</label>
+                <input
+                  className="form-input"
+                  value={form.representedBy}
+                  onChange={(e) => set('representedBy', e.target.value)}
+                  placeholder="Representative name"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Representative Mobile</label>
+                <input
+                  className="form-input"
+                  value={form.representativeMobile}
+                  onChange={(e) => set('representativeMobile', e.target.value)}
+                  placeholder="Mobile"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Plot Details */}
+          <div className="detail-section" style={{ marginBottom: '20px' }}>
+            <div className="detail-section-header">Plot Details</div>
+            <div className="responsive-grid-2" style={{ padding: '16px' }}>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Serial Number *</label>
+                <input
+                  className="form-input"
+                  required
+                  value={form.serialNumber}
+                  onChange={(e) => set('serialNumber', e.target.value)}
+                  placeholder="e.g. NM-RP-584-"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Plot Area</label>
+                <input
+                  className="form-input"
+                  value={form.plotArea}
+                  onChange={(e) => set('plotArea', e.target.value)}
+                  placeholder="e.g. 200 Sq.Yds"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Survey Number</label>
+                <input
+                  className="form-input"
+                  value={form.surveyNumber}
+                  onChange={(e) => set('surveyNumber', e.target.value)}
+                  placeholder="e.g. Sy No. 123"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Venture</label>
+                <input
+                  className="form-input"
+                  value={form.venture}
+                  onChange={(e) => set('venture', e.target.value)}
+                  placeholder="Colony / Venture name"
+                />
+              </div>
+
+              {/* DROPDOWN 1: Plot Status */}
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Plot Status</label>
+                <select
+                  className="form-input"
+                  value={form.plotStatus}
+                  onChange={(e) => set('plotStatus', e.target.value)}
+                >
+                  {PLOT_STATUS_OPTIONS.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* DROPDOWN 2: LRS Status */}
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">LRS Status</label>
+                <select
+                  className="form-input"
+                  value={form.lrsStatus}
+                  onChange={(e) => set('lrsStatus', e.target.value)}
+                >
+                  {LRS_STATUS_OPTIONS.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* DROPDOWN 3: Fence Status */}
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Fence Status</label>
+                <select
+                  className="form-input"
+                  value={form.fencingStatus}
+                  onChange={(e) => set('fencingStatus', e.target.value)}
+                >
+                  {FENCING_STATUS_OPTIONS.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group" style={{ margin: 0, gridColumn: '1 / -1' }}>
+                <label className="form-label">Remarks</label>
+                <textarea
+                  className="form-input"
+                  rows={3}
+                  value={form.remarks}
+                  onChange={(e) => set('remarks', e.target.value)}
+                  placeholder="Any additional notes..."
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Sale Details */}
+          <div className="detail-section" style={{ marginBottom: '20px' }}>
+            <div className="detail-section-header">Sale / Registration Details</div>
+            <div className="responsive-grid-2" style={{ padding: '16px' }}>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Sale Deed Number</label>
+                <input
+                  className="form-input"
+                  value={form.saleDeedNumber}
+                  onChange={(e) => set('saleDeedNumber', e.target.value)}
+                  placeholder="Document number"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Sale Deed Date</label>
+                <input
+                  type="date"
+                  className="form-input"
+                  value={form.saleDeedDate}
+                  onChange={(e) => set('saleDeedDate', e.target.value)}
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Registration Office</label>
+                <input
+                  className="form-input"
+                  value={form.registrationOffice}
+                  onChange={(e) => set('registrationOffice', e.target.value)}
+                  placeholder="Sub-Registrar Office"
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Sale Count</label>
+                <input
+                  type="number"
+                  className="form-input"
+                  value={form.saleCount}
+                  onChange={(e) => set('saleCount', e.target.value)}
+                  placeholder="1"
+                  min="1"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Payments Section */}
+          <div className="detail-section" style={{ marginBottom: '24px' }}>
+            <div
+              className="detail-section-header"
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+            >
+              <span>Payment Details</span>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={addPayment}>
+                + Add Payment
+              </button>
+            </div>
+
+            {payments.length === 0 ? (
+              <div style={{ padding: '20px', color: '#94a3b8', textAlign: 'center' }}>
+                No payments added. Click &quot;+ Add Payment&quot; to add one.
+              </div>
+            ) : (
+              payments.map((p, i) => (
+                <div
+                  key={i}
+                  className="responsive-grid-2"
+                  style={{
+                    padding: '16px',
+                    borderBottom: '1px solid #f1f5f9',
+                  }}
+                >
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Payment Type</label>
+                    <select
+                      className="form-input"
+                      value={p.paymentType}
+                      onChange={(e) => setPayment(i, 'paymentType', e.target.value as 'MEMBERSHIP' | 'SURVEY')}
+                    >
+                      {PAYMENT_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Payer Name</label>
+                    <input
+                      className="form-input"
+                      value={p.payerName}
+                      onChange={(e) => setPayment(i, 'payerName', e.target.value)}
+                      placeholder="Name"
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Amount (₹)</label>
+                    <input
+                      type="number"
+                      className="form-input"
+                      value={p.amount}
+                      onChange={(e) => setPayment(i, 'amount', e.target.value)}
+                      placeholder="0"
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Receipt Date</label>
+                    <input
+                      type="date"
+                      className="form-input"
+                      value={p.receiptDate}
+                      onChange={(e) => setPayment(i, 'receiptDate', e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Reference / UTR</label>
+                    <input
+                      className="form-input"
+                      value={p.referenceNumber}
+                      onChange={(e) => setPayment(i, 'referenceNumber', e.target.value)}
+                      placeholder="UTR: ..."
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Bank</label>
+                    <input
+                      className="form-input"
+                      value={p.bank}
+                      onChange={(e) => setPayment(i, 'bank', e.target.value)}
+                      placeholder="Bank / UPI"
+                    />
+                  </div>
+
+                  {/* Payment Reference Images Upload */}
+                  <div
+                    style={{
+                      gridColumn: '1 / -1',
+                      marginTop: '6px',
+                      padding: '12px 14px',
+                      background: '#f8fafc',
+                      borderRadius: '6px',
+                      border: '1px solid #e2e8f0',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#475569' }}>
+                        Receipt Reference Images ({p.referenceImages?.length || 0})
+                      </span>
+                      <label
+                        style={{
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          padding: '4px 10px',
+                          background: '#ffffff',
+                          border: '1px solid #cbd5e1',
+                          borderRadius: '4px',
+                          color: '#1e40af',
+                          fontSize: '0.8rem',
+                          fontWeight: 500,
+                        }}
+                      >
+                        + Upload Image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          onChange={(e) => handleImageUpload(i, e)}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                    </div>
+
+                    {p.referenceImages && p.referenceImages.length > 0 ? (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {p.referenceImages.map((img, imgIdx) => (
+                          <div
+                            key={imgIdx}
+                            style={{
+                              position: 'relative',
+                              width: '60px',
+                              height: '60px',
+                              borderRadius: '4px',
+                              overflow: 'hidden',
+                              border: '1px solid #cbd5e1',
+                              cursor: 'pointer',
+                            }}
+                            onClick={() => setSelectedImage(img)}
+                            title="Click to view full image"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={img}
+                              alt={`Receipt ${imgIdx + 1}`}
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removePaymentImage(i, imgIdx);
+                              }}
+                              style={{
+                                position: 'absolute',
+                                top: '2px',
+                                right: '2px',
+                                width: '18px',
+                                height: '18px',
+                                borderRadius: '50%',
+                                background: 'rgba(220, 38, 38, 0.9)',
+                                color: 'white',
+                                border: 'none',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '10px',
+                                lineHeight: 1,
+                              }}
+                              title="Remove"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                        No receipt images attached.
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ gridColumn: '1 / -1', textAlign: 'right', marginTop: '6px' }}>
+                    <button type="button" className="btn btn-danger btn-sm" onClick={() => removePayment(i)}>
+                      Remove Payment
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Form Actions */}
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginBottom: '24px' }}>
+            <Link href="/plots" className="btn btn-secondary">
+              Cancel
+            </Link>
+            <button type="submit" className="btn btn-primary" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Plot'}
+            </button>
+          </div>
+        </form>
+
+        {/* Modal for viewing image full screen */}
+        {selectedImage && (
+          <div
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: 'rgba(15, 23, 42, 0.75)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 1000,
+              padding: '20px',
+            }}
+            onClick={() => setSelectedImage(null)}
+          >
+            <div
+              style={{
+                position: 'relative',
+                maxWidth: '90vw',
+                maxHeight: '90vh',
+                background: '#ffffff',
+                borderRadius: '8px',
+                padding: '12px',
+                boxShadow: '0 10px 25px rgba(0, 0, 0, 0.25)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', paddingBottom: '6px', borderBottom: '1px solid #e2e8f0' }}>
+                <span style={{ fontWeight: 600, fontSize: '0.9rem', color: '#0f172a' }}>Payment Reference Slip</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedImage(null)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    fontSize: '16px',
+                    fontWeight: 'bold',
+                    cursor: 'pointer',
+                    color: '#64748b',
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={selectedImage}
+                alt="Receipt Slip"
+                style={{
+                  maxWidth: '100%',
+                  maxHeight: '75vh',
+                  borderRadius: '4px',
+                  display: 'block',
+                  objectFit: 'contain',
+                }}
+              />
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => setSelectedImage(null)}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </AppLayout>
+  );
+}

@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Plot {
+  id            String   @id @default(cuid())
+  serialNumber  String   @unique @map("serial_number")
+  plotNumber    String   @map("plot_number")
+  plotArea      String?  @map("plot_area")
+  surveyNumber  String?  @map("survey_number")
+  venture       String?
+  plotStatus    String?  @map("plot_status")
+  lrsStatus     String?  @map("lrs_status")
+  fencingStatus String?  @map("fencing_status")
+  remarks       String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  owner    Owner?
+  saleInfo SaleInfo?
+  payments Payment[]
+  auditLogs AuditLog[]
+
+  @@index([plotNumber])
+  @@index([surveyNumber])
+  @@index([venture])
+  @@index([plotStatus])
+  @@map("plots")
+}
+
+model Owner {
+  id                   String  @id @default(cuid())
+  plotId               String  @unique @map("plot_id")
+  ownerName            String  @map("owner_name")
+  ownerMobile          String? @map("owner_mobile")
+  residentOf           String? @map("resident_of")
+  representedBy        String? @map("represented_by")
+  representativeMobile String? @map("representative_mobile")
+  relationWithOwner    String? @map("relation_with_owner")
+
+  plot Plot @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@index([ownerName])
+  @@index([ownerMobile])
+  @@map("owners")
+}
+
+model SaleInfo {
+  id                  String   @id @default(cuid())
+  plotId              String   @unique @map("plot_id")
+  saleDeedNumber      String?  @map("sale_deed_number")
+  saleDeedDate        DateTime? @map("sale_deed_date")
+  registrationOffice  String?  @map("registration_office")
+  saleCount           Int?     @default(1) @map("sale_count")
+
+  plot Plot @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@map("sale_info")
+}
+
+model Payment {
+  id              String      @id @default(cuid())
+  plotId          String      @map("plot_id")
+  paymentType     PaymentType @map("payment_type")
+  payerName       String?     @map("payer_name")
+  referenceNumber String?     @map("reference_number")
+  amount          Decimal?    @db.Decimal(10, 2)
+  bank            String?
+  receiptDate     DateTime?   @map("receipt_date")
+  createdAt       DateTime    @default(now()) @map("created_at")
+
+  plot Plot @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(STAFF)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?  @map("user_id")
+  action    String
+  tableName String   @map("table_name")
+  recordId  String   @map("record_id")
+  details   Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  plot Plot?  @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@map("audit_logs")
+}
+
+enum PaymentType {
+  MEMBERSHIP
+  SURVEY
+}
+
+enum UserRole {
+  ADMIN
+  STAFF
+}
