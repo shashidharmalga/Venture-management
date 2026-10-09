@@ -26,7 +26,7 @@ export const plotSchema = z.object({
 
   // Payments
   payments: z.array(z.object({
-    paymentType: z.enum(['MEMBERSHIP', 'SURVEY']),
+    paymentType: z.string().min(1, 'Payment type is required'),
     payerName: z.string().optional(),
     referenceNumber: z.string().optional(),
     amount: z.number().optional(),

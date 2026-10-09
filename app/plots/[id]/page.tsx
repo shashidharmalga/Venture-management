@@ -315,8 +315,14 @@ export default function PlotDetailPage({ params }: { params: Promise<{ id: strin
                   {plot.payments.map((p) => (
                     <tr key={p.id}>
                       <td>
-                        <span className={`badge ${p.paymentType === 'MEMBERSHIP' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}`}>
-                          {p.paymentType === 'MEMBERSHIP' ? 'Membership' : 'Survey'}
+                        <span className={`badge ${
+                          p.paymentType?.toLowerCase().includes('member')
+                            ? 'bg-blue-100 text-blue-700'
+                            : p.paymentType?.toLowerCase().includes('survey')
+                            ? 'bg-purple-100 text-purple-700'
+                            : 'bg-gray-100 text-gray-700'
+                        }`}>
+                          {p.paymentType === 'MEMBERSHIP' ? 'Membership' : p.paymentType === 'SURVEY' ? 'Survey' : p.paymentType}
                         </span>
                       </td>
                       <td>{p.payerName || '—'}</td>

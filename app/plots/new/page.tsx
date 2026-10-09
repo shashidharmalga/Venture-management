@@ -8,19 +8,19 @@ import AppLayout from '@/components/AppLayout';
 export const PLOT_STATUS_OPTIONS = [
   'Clear',
   'Encroached',
-  'Disputed',
-  'Under Litigation',
-  'Available',
-  'Sold',
+  'Vacant',
+  'Cut plot',
+  'Clear - for re-sale',
 ];
 
 export const LRS_STATUS_OPTIONS = [
-  'Approved',
-  'Pending',
-  'Not Applied',
   'Applied',
+  'Not applied',
+  'Pending L1',
+  'Pending L2',
+  'Pending L3',
+  'Pending L4',
   'Rejected',
-  'Under Verification',
 ];
 
 export const FENCING_STATUS_OPTIONS = [
@@ -32,10 +32,17 @@ export const FENCING_STATUS_OPTIONS = [
   'Barbed Wire',
 ];
 
-const PAYMENT_TYPES = ['MEMBERSHIP', 'SURVEY'] as const;
+export const PAYMENT_TYPES = [
+  'Membership',
+  'Survey',
+  'Membership & Survey',
+  'Others',
+] as const;
+
+export type PaymentTypeOption = (typeof PAYMENT_TYPES)[number];
 
 interface PaymentEntry {
-  paymentType: 'MEMBERSHIP' | 'SURVEY';
+  paymentType: string;
   payerName: string;
   referenceNumber: string;
   amount: string;
@@ -57,7 +64,7 @@ export default function NewPlotPage() {
     surveyNumber: '',
     venture: '',
     plotStatus: 'Clear',
-    lrsStatus: 'Pending',
+    lrsStatus: 'Applied',
     fencingStatus: 'Not Fenced',
     remarks: '',
     ownerName: '',
@@ -78,7 +85,7 @@ export default function NewPlotPage() {
     setPayments((p) => [
       ...p,
       {
-        paymentType: 'MEMBERSHIP',
+        paymentType: 'Membership',
         payerName: form.ownerName || '',
         referenceNumber: '',
         amount: '',
@@ -445,7 +452,7 @@ export default function NewPlotPage() {
                     <select
                       className="form-input"
                       value={p.paymentType}
-                      onChange={(e) => setPayment(i, 'paymentType', e.target.value as 'MEMBERSHIP' | 'SURVEY')}
+                      onChange={(e) => setPayment(i, 'paymentType', e.target.value)}
                     >
                       {PAYMENT_TYPES.map((t) => (
                         <option key={t} value={t}>

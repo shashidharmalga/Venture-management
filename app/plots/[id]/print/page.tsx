@@ -172,14 +172,6 @@ export default function PrintPage({ params }: { params: Promise<{ id: string }> 
           color: #000000;
         }
 
-        .status-statement {
-          font-size: 11pt;
-          font-weight: 600;
-          color: #000000;
-          margin-bottom: 16px;
-          line-height: 1.5;
-        }
-
         /* Formal Black Bordered Table */
         .payment-table-container {
           position: relative;
@@ -218,27 +210,7 @@ export default function PrintPage({ params }: { params: Promise<{ id: string }> 
           font-size: 11pt;
           font-weight: 800;
           margin-top: 10px;
-          margin-bottom: 8px;
-        }
-
-        /* Signatures block with space for physical stamps and signatures */
-        .signatures-section {
-          margin-top: 90px;
-          margin-bottom: 55px;
-        }
-
-        .signatures-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-end;
-          padding: 0 35px;
-        }
-
-        .signatory {
-          text-align: center;
-          font-weight: 700;
-          font-size: 10.5pt;
-          color: #000000;
+          margin-bottom: 6px;
         }
 
         /* Footer Legend */
@@ -365,19 +337,6 @@ export default function PrintPage({ params }: { params: Promise<{ id: string }> 
             </tbody>
           </table>
 
-          {/* Statement Paragraph above table */}
-          <div className="status-statement">
-            {plot.remarks ? (
-              plot.remarks
-            ) : (
-              <>
-                Plot No: {plot.plotNumber}
-                {plot.plotStatus ? ` is ${plot.plotStatus.toLowerCase()}.` : '.'} Membership{' '}
-                <strong>PAID in FULL</strong>. Survey amount <strong>PAID</strong> as mentioned below:
-              </>
-            )}
-          </div>
-
           {/* Table Container with PAID Stamp */}
           <div className="payment-table-container">
             <table className="payment-receipt-table">
@@ -430,20 +389,26 @@ export default function PrintPage({ params }: { params: Promise<{ id: string }> 
           </div>
 
           {/* Remarks */}
-          <div className="remarks-header">Remarks:</div>
-        </div>
-
-        {/* Association Signatures Block (Blank area for manual rubber stamping & physical signatures) */}
-        <div>
-          <div className="signatures-section">
-            <div className="signatures-row">
-              <div className="signatory">President</div>
-              <div className="signatory">Secretary</div>
-              <div className="signatory">Treasurer</div>
+          <div style={{ marginTop: '16px', marginBottom: '24px' }}>
+            <div className="remarks-header">Remarks:</div>
+            <div
+              style={{
+                fontSize: '10.5pt',
+                color: '#000000',
+                fontWeight: 500,
+                lineHeight: 1.6,
+                whiteSpace: 'pre-wrap',
+                minHeight: '28px',
+                paddingLeft: '2px',
+              }}
+            >
+              {plot.remarks || '—'}
             </div>
           </div>
+        </div>
 
-          {/* Exact Footer Legend as in screenshot */}
+        {/* Footer Legend */}
+        <div>
           <div className="legend-footer">
             <p>*OM – Old member (Payment for outer boundary survey made earlier).</p>
             <p>*NM – New member.</p>

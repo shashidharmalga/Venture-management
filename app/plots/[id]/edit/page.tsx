@@ -8,13 +8,12 @@ import {
   PLOT_STATUS_OPTIONS,
   LRS_STATUS_OPTIONS,
   FENCING_STATUS_OPTIONS,
+  PAYMENT_TYPES,
 } from '@/app/plots/new/page';
-
-const PAYMENT_TYPES = ['MEMBERSHIP', 'SURVEY'] as const;
 
 interface PaymentEntry {
   id?: string;
-  paymentType: 'MEMBERSHIP' | 'SURVEY';
+  paymentType: string;
   payerName: string;
   referenceNumber: string;
   amount: string;
@@ -22,6 +21,15 @@ interface PaymentEntry {
   receiptDate: string;
   referenceImages: string[];
 }
+
+const normalizePaymentType = (t?: string): string => {
+  if (!t) return 'Membership';
+  if (t === 'MEMBERSHIP') return 'Membership';
+  if (t === 'SURVEY') return 'Survey';
+  if (t === 'MEMBERSHIP_AND_SURVEY') return 'Membership & Survey';
+  if (t === 'OTHERS') return 'Others';
+  return t;
+};
 
 export default function EditPlotPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
@@ -38,7 +46,7 @@ export default function EditPlotPage({ params }: { params: Promise<{ id: string 
     surveyNumber: '',
     venture: '',
     plotStatus: 'Clear',
-    lrsStatus: 'Pending',
+    lrsStatus: 'Applied',
     fencingStatus: 'Not Fenced',
     remarks: '',
     ownerName: '',
@@ -99,7 +107,7 @@ export default function EditPlotPage({ params }: { params: Promise<{ id: string 
                 referenceImages?: string[];
               }) => ({
                 id: p.id,
-                paymentType: p.paymentType as 'MEMBERSHIP' | 'SURVEY',
+                paymentType: normalizePaymentType(p.paymentType),
                 payerName: p.payerName || '',
                 referenceNumber: p.referenceNumber || '',
                 amount: p.amount != null ? String(p.amount) : '',
@@ -119,7 +127,7 @@ export default function EditPlotPage({ params }: { params: Promise<{ id: string 
     setPayments((p) => [
       ...p,
       {
-        paymentType: 'MEMBERSHIP',
+        paymentType: 'Membership',
         payerName: form.ownerName || '',
         referenceNumber: '',
         amount: '',
@@ -514,7 +522,7 @@ export default function EditPlotPage({ params }: { params: Promise<{ id: string 
                     <select
                       className="form-input"
                       value={p.paymentType}
-                      onChange={(e) => setPayment(i, 'paymentType', e.target.value as 'MEMBERSHIP' | 'SURVEY')}
+                      onChange={(e) => setPayment(i, 'paymentType', e.target.value)}
                     >
                       {PAYMENT_TYPES.map((t) => (
                         <option key={t} value={t}>

@@ -6,7 +6,7 @@
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type PaymentType = 'MEMBERSHIP' | 'SURVEY';
+export type PaymentType = string;
 export type UserRole = 'ADMIN' | 'STAFF';
 
 export interface Payment {
