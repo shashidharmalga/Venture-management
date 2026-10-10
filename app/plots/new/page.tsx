@@ -26,7 +26,7 @@ export const LRS_STATUS_OPTIONS = [
 export const FENCING_STATUS_OPTIONS = [
   'Fenced',
   'Not Fenced',
-  'Fencing Collapsed',
+  'Fencing Collapsed / Damaged',
 ];
 
 export const PAYMENT_TYPES = [

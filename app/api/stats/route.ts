@@ -31,5 +31,15 @@ export async function GET(request: NextRequest) {
     .sort((a, b) => b._count.id - a._count.id)
     .slice(0, 10);
 
-  return NextResponse.json({ total, statsByStatus, statsByVenture });
+  // Group by fencingStatus
+  const fencingMap = new Map<string, number>();
+  for (const p of plots) {
+    const key = p.fencingStatus ?? 'Not Fenced';
+    fencingMap.set(key, (fencingMap.get(key) ?? 0) + 1);
+  }
+  const statsByFencing = Array.from(fencingMap.entries())
+    .map(([fencingStatus, _count]) => ({ fencingStatus, _count: { id: _count } }))
+    .sort((a, b) => b._count.id - a._count.id);
+
+  return NextResponse.json({ total, statsByStatus, statsByVenture, statsByFencing });
 }
