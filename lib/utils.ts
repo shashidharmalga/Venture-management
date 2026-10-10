@@ -53,10 +53,10 @@ export function extractPlotNumber(serialNumber: string): string {
 export function getStatusColor(status: string | null | undefined): string {
   if (!status) return 'bg-gray-100 text-gray-600';
   const s = status.toLowerCase();
-  if (s.includes('encroach') || s.includes('reject')) return 'bg-red-100 text-red-700';
+  if (s.includes('encroach') || s.includes('reject') || s.includes('collapse')) return 'bg-red-100 text-red-700';
+  if (s.includes('pending') || s.includes('not')) return 'bg-yellow-100 text-yellow-700';
   if (s.includes('clear') || s.includes('safe') || s.includes('paid') || s.includes('approved')) return 'bg-green-100 text-green-700';
   if (s.includes('vacant') || s.includes('applied') || s.includes('fenced')) return 'bg-blue-100 text-blue-700';
   if (s.includes('cut') || s.includes('dispute')) return 'bg-orange-100 text-orange-700';
-  if (s.includes('pending') || s.includes('not')) return 'bg-yellow-100 text-yellow-700';
   return 'bg-gray-100 text-gray-600';
 }

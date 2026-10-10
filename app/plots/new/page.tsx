@@ -26,10 +26,7 @@ export const LRS_STATUS_OPTIONS = [
 export const FENCING_STATUS_OPTIONS = [
   'Fenced',
   'Not Fenced',
-  'Partially Fenced',
-  'Compound Wall',
-  'Poles Erected',
-  'Barbed Wire',
+  'Fencing Collapsed',
 ];
 
 export const PAYMENT_TYPES = [
