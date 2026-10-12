@@ -27,6 +27,8 @@ interface Plot {
   plotStatus: string | null;
   lrsStatus: string | null;
   fencingStatus: string | null;
+  digitalSurvey: string | null;
+  description?: string | null;
   remarks: string | null;
   createdAt: string;
   updatedAt: string;
@@ -42,6 +44,7 @@ interface Plot {
     saleDeedNumber: string | null;
     saleDeedDate: string | null;
     registrationOffice: string | null;
+    registeredAtSro?: string | null;
     saleCount: number | null;
   } | null;
   payments: Payment[];
@@ -223,6 +226,18 @@ export default function PlotDetailPage({ params }: { params: Promise<{ id: strin
                 Fence: {plot.fencingStatus}
               </span>
             )}
+            {plot.digitalSurvey && (
+              <span
+                className={`badge ${
+                  plot.digitalSurvey.toLowerCase() === 'done'
+                    ? 'bg-green-100 text-green-700'
+                    : 'bg-yellow-100 text-yellow-700'
+                }`}
+                style={{ fontSize: '0.8rem', padding: '4px 12px' }}
+              >
+                Digital Survey: {plot.digitalSurvey}
+              </span>
+            )}
           </div>
         </div>
 
@@ -271,6 +286,27 @@ export default function PlotDetailPage({ params }: { params: Promise<{ id: strin
                 ) : null
               }
             />
+            <DetailItem
+              label="Digital Survey Status"
+              value={
+                plot.digitalSurvey ? (
+                  <span
+                    className={`badge ${
+                      plot.digitalSurvey.toLowerCase() === 'done'
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-yellow-100 text-yellow-700'
+                    }`}
+                  >
+                    {plot.digitalSurvey}
+                  </span>
+                ) : (
+                  'Not Done'
+                )
+              }
+            />
+            {plot.description && (
+              <DetailItem label="Description" value={plot.description} />
+            )}
           </div>
         </div>
 
@@ -280,7 +316,10 @@ export default function PlotDetailPage({ params }: { params: Promise<{ id: strin
           <div className="detail-grid">
             <DetailItem label="Sale Deed Number" value={plot.saleInfo?.saleDeedNumber} />
             <DetailItem label="Sale Deed Registration Date" value={formatDate(plot.saleInfo?.saleDeedDate)} />
-            <DetailItem label="Registration Office" value={plot.saleInfo?.registrationOffice} />
+            <DetailItem
+              label="Registered at SRO"
+              value={plot.saleInfo?.registeredAtSro || plot.saleInfo?.registrationOffice || '—'}
+            />
             <DetailItem label="Sale Count" value={plot.saleInfo?.saleCount} />
           </div>
         </div>
@@ -380,6 +419,16 @@ export default function PlotDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           )}
         </div>
+
+        {/* Description Section */}
+        {plot.description && (
+          <div className="detail-section">
+            <div className="detail-section-header">Plot Description</div>
+            <div style={{ padding: '16px 20px', color: '#334155', lineHeight: '1.6', fontSize: '0.9rem', whiteSpace: 'pre-line' }}>
+              {plot.description}
+            </div>
+          </div>
+        )}
 
         {/* Remarks Section */}
         {plot.remarks && (

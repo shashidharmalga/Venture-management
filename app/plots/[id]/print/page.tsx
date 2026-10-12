@@ -23,6 +23,8 @@ interface Plot {
   plotStatus: string | null;
   lrsStatus: string | null;
   fencingStatus: string | null;
+  digitalSurvey?: string | null;
+  description?: string | null;
   remarks: string | null;
   owner: {
     ownerName: string;
@@ -388,8 +390,28 @@ export default function PrintPage({ params }: { params: Promise<{ id: string }> 
             </table>
           </div>
 
+          {/* Description */}
+          {plot.description ? (
+            <div style={{ marginTop: '16px', marginBottom: '12px' }}>
+              <div className="remarks-header">Description:</div>
+              <div
+                style={{
+                  fontSize: '10.5pt',
+                  color: '#000000',
+                  fontWeight: 500,
+                  lineHeight: 1.6,
+                  whiteSpace: 'pre-wrap',
+                  minHeight: '24px',
+                  paddingLeft: '2px',
+                }}
+              >
+                {plot.description}
+              </div>
+            </div>
+          ) : null}
+
           {/* Remarks */}
-          <div style={{ marginTop: '16px', marginBottom: '24px' }}>
+          <div style={{ marginTop: plot.description ? '10px' : '16px', marginBottom: '24px' }}>
             <div className="remarks-header">Remarks:</div>
             <div
               style={{

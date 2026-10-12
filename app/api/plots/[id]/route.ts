@@ -77,7 +77,8 @@ export async function PUT(
       plotId: id,
       saleDeedNumber: data.saleDeedNumber ?? null,
       saleDeedDate: data.saleDeedDate ? new Date(data.saleDeedDate) : null,
-      registrationOffice: data.registrationOffice ?? null,
+      registrationOffice: data.registeredAtSro || data.registrationOffice || null,
+      registeredAtSro: data.registeredAtSro || data.registrationOffice || null,
       saleCount: data.saleCount ?? null,
     };
 
@@ -106,6 +107,8 @@ export async function PUT(
       plotStatus: data.plotStatus ?? null,
       lrsStatus: data.lrsStatus ?? null,
       fencingStatus: data.fencingStatus ?? null,
+      digitalSurvey: data.digitalSurvey ?? null,
+      description: data.description ?? null,
       remarks: data.remarks ?? null,
       owner,
       saleInfo,

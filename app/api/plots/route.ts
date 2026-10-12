@@ -40,9 +40,9 @@ export async function GET(request: NextRequest) {
 
   // ── Filter ────────────────────────────────────────────────────────────────
   let filtered = plots.filter((p) => {
-    if (plotStatus && !ci(p.plotStatus, plotStatus)) return false;
-    if (venture && !ci(p.venture, venture)) return false;
-    if (lrsStatus && !ci(p.lrsStatus, lrsStatus)) return false;
+    if (plotStatus && p.plotStatus?.trim().toLowerCase() !== plotStatus.trim().toLowerCase()) return false;
+    if (venture && p.venture?.trim().toLowerCase() !== venture.trim().toLowerCase()) return false;
+    if (lrsStatus && p.lrsStatus?.trim().toLowerCase() !== lrsStatus.trim().toLowerCase()) return false;
     if (q) {
       const matches =
         ci(p.serialNumber, q) ||
@@ -133,7 +133,8 @@ export async function POST(request: NextRequest) {
       plotId,
       saleDeedNumber: data.saleDeedNumber ?? null,
       saleDeedDate: data.saleDeedDate ? new Date(data.saleDeedDate) : null,
-      registrationOffice: data.registrationOffice ?? null,
+      registrationOffice: data.registeredAtSro || data.registrationOffice || null,
+      registeredAtSro: data.registeredAtSro || data.registrationOffice || null,
       saleCount: data.saleCount ?? null,
     };
 
@@ -160,6 +161,8 @@ export async function POST(request: NextRequest) {
       plotStatus: data.plotStatus ?? null,
       lrsStatus: data.lrsStatus ?? null,
       fencingStatus: data.fencingStatus ?? null,
+      digitalSurvey: data.digitalSurvey ?? null,
+      description: data.description ?? null,
       remarks: data.remarks ?? null,
       createdAt: now,
       updatedAt: now,

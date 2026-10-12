@@ -17,6 +17,8 @@ model Plot {
   plotStatus    String?  @map("plot_status")
   lrsStatus     String?  @map("lrs_status")
   fencingStatus String?  @map("fencing_status")
+  digitalSurvey String?  @map("digital_survey")
+  description   String?
   remarks       String?
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
@@ -56,6 +58,7 @@ model SaleInfo {
   saleDeedNumber      String?  @map("sale_deed_number")
   saleDeedDate        DateTime? @map("sale_deed_date")
   registrationOffice  String?  @map("registration_office")
+  registeredAtSro     String?  @map("registered_at_sro")
   saleCount           Int?     @default(1) @map("sale_count")
 
   plot Plot @relation(fields: [plotId], references: [id], onDelete: Cascade)

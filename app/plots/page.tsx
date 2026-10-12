@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import AppLayout from '@/components/AppLayout';
 import { getStatusColor, formatDate } from '@/lib/utils';
+import { PLOT_STATUS_OPTIONS, LRS_STATUS_OPTIONS } from '@/lib/constants';
 
 interface Plot {
   id: string;
@@ -14,6 +15,7 @@ interface Plot {
   venture: string | null;
   plotStatus: string | null;
   lrsStatus: string | null;
+  digitalSurvey?: string | null;
   owner: {
     ownerName: string;
     ownerMobile: string | null;
@@ -35,9 +37,9 @@ function PlotsPageContent() {
   const [pagination, setPagination] = useState<PaginationInfo | null>(null);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState({
-    plotStatuses: [] as string[],
+    plotStatuses: [...PLOT_STATUS_OPTIONS],
     ventures: [] as string[],
-    lrsStatuses: [] as string[],
+    lrsStatuses: [...LRS_STATUS_OPTIONS],
   });
 
   // Read params from URL
@@ -322,7 +324,9 @@ function PlotsPageContent() {
                             <span className={`badge ${getStatusColor(plot.plotStatus)}`}>
                               {plot.plotStatus}
                             </span>
-                          ) : '—'}
+                          ) : (
+                            <span style={{ color: '#94a3b8' }}>—</span>
+                          )}
                         </td>
                         <td style={{ textAlign: 'right' }}>
                           <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>

@@ -39,6 +39,7 @@ export interface SaleInfo {
   saleDeedNumber?: string | null;
   saleDeedDate?: Date | null;
   registrationOffice?: string | null;
+  registeredAtSro?: string | null;
   saleCount?: number | null;
 }
 
@@ -52,6 +53,8 @@ export interface Plot {
   plotStatus?: string | null;
   lrsStatus?: string | null;
   fencingStatus?: string | null;
+  digitalSurvey?: string | null;
+  description?: string | null;
   remarks?: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -106,8 +109,9 @@ const seedPlots: Plot[] = [
     surveyNumber: 'Sy No. 123',
     venture: 'Shamshabad Airport Paradise Colony Phase-II',
     plotStatus: 'Encroached',
-    lrsStatus: 'Pending',
+    lrsStatus: 'Pending L1',
     fencingStatus: 'Not Fenced',
+    digitalSurvey: 'Done',
     remarks:
       'Plot No: 584 is encroached by Chennaiah Goud. Membership PAID in FULL. Survey amount PAID as mentioned below:',
     createdAt: new Date('2024-01-15'),
@@ -127,7 +131,8 @@ const seedPlots: Plot[] = [
       plotId: 'plot-1',
       saleDeedNumber: 'DOC-2024-584',
       saleDeedDate: new Date('2024-01-15'),
-      registrationOffice: 'Sub-Registrar Office, Shamshabad',
+      registrationOffice: 'SHADNAGAR(1411)',
+      registeredAtSro: 'SHADNAGAR(1411)',
       saleCount: 1,
     },
     payments: [
@@ -163,8 +168,9 @@ const seedPlots: Plot[] = [
     surveyNumber: 'Sy No. 45',
     venture: 'Shamshabad Airport Paradise Colony Phase-I',
     plotStatus: 'Clear',
-    lrsStatus: 'Approved',
+    lrsStatus: 'Applied',
     fencingStatus: 'Fenced',
+    digitalSurvey: 'Not Done',
     remarks: null,
     createdAt: new Date('2023-06-20'),
     updatedAt: new Date('2023-06-20'),
@@ -183,7 +189,8 @@ const seedPlots: Plot[] = [
       plotId: 'plot-2',
       saleDeedNumber: 'DOC-2023-100',
       saleDeedDate: new Date('2023-06-20'),
-      registrationOffice: 'Sub-Registrar Office, Shamshabad',
+      registrationOffice: 'FAROOQ NAGAR(1415)',
+      registeredAtSro: 'FAROOQ NAGAR(1415)',
       saleCount: 1,
     },
     payments: [
@@ -207,9 +214,10 @@ const seedPlots: Plot[] = [
     plotArea: '100 Sq.Yds',
     surveyNumber: 'Sy No. 78',
     venture: 'Shamshabad Airport Paradise Colony Phase-II',
-    plotStatus: 'Disputed',
-    lrsStatus: 'Pending',
+    plotStatus: 'Vacant',
+    lrsStatus: 'Pending L2',
     fencingStatus: 'Not Fenced',
+    digitalSurvey: 'Done',
     remarks: null,
     createdAt: new Date('2022-03-10'),
     updatedAt: new Date('2022-03-10'),
@@ -228,7 +236,8 @@ const seedPlots: Plot[] = [
       plotId: 'plot-3',
       saleDeedNumber: 'DOC-2022-250',
       saleDeedDate: new Date('2022-03-10'),
-      registrationOffice: 'Sub-Registrar Office, Shamshabad',
+      registrationOffice: 'SHADNAGAR(1411)',
+      registeredAtSro: 'SHADNAGAR(1411)',
       saleCount: 2,
     },
     payments: [],
@@ -241,8 +250,9 @@ const seedPlots: Plot[] = [
     surveyNumber: 'Sy No. 99',
     venture: 'Shamshabad Airport Paradise Colony Phase-I',
     plotStatus: 'Clear',
-    lrsStatus: 'Approved',
+    lrsStatus: 'Applied',
     fencingStatus: 'Fenced',
+    digitalSurvey: 'Done',
     remarks: null,
     createdAt: new Date('2024-05-01'),
     updatedAt: new Date('2024-05-01'),
@@ -261,7 +271,8 @@ const seedPlots: Plot[] = [
       plotId: 'plot-4',
       saleDeedNumber: 'DOC-2024-320',
       saleDeedDate: new Date('2024-05-01'),
-      registrationOffice: 'Sub-Registrar Office, Shamshabad',
+      registrationOffice: 'FAROOQ NAGAR(1415)',
+      registeredAtSro: 'FAROOQ NAGAR(1415)',
       saleCount: 1,
     },
     payments: [
@@ -297,8 +308,9 @@ const seedPlots: Plot[] = [
     surveyNumber: 'Sy No. 210',
     venture: 'Shamshabad Airport Paradise Colony Phase-III',
     plotStatus: 'Encroached',
-    lrsStatus: 'Not Applied',
+    lrsStatus: 'Not applied',
     fencingStatus: 'Not Fenced',
+    digitalSurvey: 'Not Done',
     remarks: 'Under court case.',
     createdAt: new Date('2023-09-12'),
     updatedAt: new Date('2023-09-12'),
@@ -317,7 +329,8 @@ const seedPlots: Plot[] = [
       plotId: 'plot-5',
       saleDeedNumber: 'DOC-2023-410',
       saleDeedDate: new Date('2023-09-12'),
-      registrationOffice: 'Sub-Registrar Office, Vikarabad',
+      registrationOffice: 'SHADNAGAR(1411)',
+      registeredAtSro: 'SHADNAGAR(1411)',
       saleCount: 1,
     },
     payments: [],
@@ -334,6 +347,24 @@ if (!g.__staticPlots) {
     }
     return value;
   }) as Plot[];
+}
+
+// Ensure all existing plots have digitalSurvey and registeredAtSro populated
+for (const p of g.__staticPlots) {
+  if (!p.digitalSurvey) {
+    p.digitalSurvey = 'Done';
+  }
+  if (!p.saleInfo) {
+    p.saleInfo = {
+      id: `sale-${p.id}`,
+      plotId: p.id,
+      registrationOffice: 'SHADNAGAR(1411)',
+      registeredAtSro: 'SHADNAGAR(1411)',
+      saleCount: 1,
+    };
+  } else if (!p.saleInfo.registeredAtSro) {
+    p.saleInfo.registeredAtSro = p.saleInfo.registrationOffice || 'SHADNAGAR(1411)';
+  }
 }
 
 export const plots: Plot[] = g.__staticPlots;

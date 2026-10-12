@@ -162,12 +162,16 @@ export async function POST(request: NextRequest) {
           relationWithOwner: String(row['Relation with plot owner'] || '').trim() || null,
         };
 
+        const regOffice = String(row['Registration office'] || row['Registered at SRO'] || '').trim() || null;
+        const registeredAtSro = String(row['Registered at SRO'] || row['Registration office'] || '').trim() || null;
+
         const saleInfo: SaleInfo = {
           id: newId('sale'),
           plotId,
           saleDeedNumber: String(row['Sale deed number'] || '').trim() || null,
           saleDeedDate: parseExcelDate(row['Sale deed registration date']),
-          registrationOffice: String(row['Registration office'] || '').trim() || null,
+          registrationOffice: regOffice,
+          registeredAtSro: registeredAtSro,
           saleCount: row['Sale count'] ? parseInt(String(row['Sale count'])) || null : null,
         };
 
@@ -200,6 +204,13 @@ export async function POST(request: NextRequest) {
             : []),
         ];
 
+        const digitalSurveyRaw = String(row['Digital survey'] || row['Digital Survey'] || '').trim();
+        const digitalSurvey = digitalSurveyRaw.toLowerCase() === 'done' || surveyData.amount
+          ? 'Done'
+          : digitalSurveyRaw.toLowerCase() === 'not done'
+          ? 'Not Done'
+          : 'Done';
+
         const plot: Plot = {
           id: plotId,
           serialNumber,
@@ -210,6 +221,7 @@ export async function POST(request: NextRequest) {
           plotStatus: String(row['Plot status'] || '').trim() || null,
           lrsStatus: String(row['LRS status'] || '').trim() || null,
           fencingStatus: String(row['Fencing status'] || '').trim() || null,
+          digitalSurvey,
           remarks: null,
           createdAt: now,
           updatedAt: now,

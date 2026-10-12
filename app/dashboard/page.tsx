@@ -12,6 +12,275 @@ interface Stats {
   statsByFencing?: Array<{ fencingStatus: string | null; _count: { id: number } }>;
 }
 
+function getFenceColor(status: string | null): string {
+  const s = status?.toLowerCase() || '';
+  if (s === 'fenced') return '#2563eb';
+  if (s === 'not fenced') return '#f59e0b';
+  if (s.includes('collapse') || s.includes('damage')) return '#ef4444';
+  return '#94a3b8';
+}
+
+function getPlotHealthColor(status: string | null): string {
+  const s = status?.toLowerCase() || '';
+  if (s.includes('clear') && !s.includes('re-sale')) return '#10b981';
+  if (s.includes('encroach')) return '#ef4444';
+  if (s === 'vacant') return '#3b82f6';
+  if (s.includes('cut plot') || s.includes('cut')) return '#f97316';
+  if (s.includes('re-sale')) return '#06b6d4';
+  if (s.includes('dispute')) return '#8b5cf6';
+  return '#64748b';
+}
+
+interface PieChartSlice {
+  label: string;
+  count: number;
+  color: string;
+}
+
+function DonutPieChart({
+  title,
+  data,
+  total,
+  icon,
+  viewAllLink,
+}: {
+  title: string;
+  data: PieChartSlice[];
+  total: number;
+  icon: React.ReactNode;
+  viewAllLink?: string;
+}) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  const validSlices = data.filter((s) => s.count > 0);
+  const chartTotal = validSlices.reduce((acc, s) => acc + s.count, 0) || total;
+
+  const size = 180;
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = 70;
+  const innerR = 44;
+
+  let currentAngle = -90;
+
+  const slicesWithArcs = validSlices.map((slice, idx) => {
+    const fraction = chartTotal > 0 ? slice.count / chartTotal : 0;
+    const angleDelta = fraction * 360;
+    const startAngle = currentAngle;
+    const endAngle = currentAngle + angleDelta;
+    currentAngle = endAngle;
+
+    const isHovered = hoveredIdx === idx;
+    const effectiveR = isHovered ? r + 3 : r;
+
+    const toRad = (deg: number) => (deg * Math.PI) / 180;
+    const rad1 = toRad(startAngle);
+    const rad2 = toRad(endAngle);
+
+    let path = '';
+    if (fraction >= 0.999) {
+      path = `M ${cx} ${cy - effectiveR} A ${effectiveR} ${effectiveR} 0 1 1 ${cx - 0.01} ${cy - effectiveR} L ${cx - 0.01} ${cy - innerR} A ${innerR} ${innerR} 0 1 0 ${cx} ${cy - innerR} Z`;
+    } else {
+      const x1 = cx + effectiveR * Math.cos(rad1);
+      const y1 = cy + effectiveR * Math.sin(rad1);
+      const x2 = cx + effectiveR * Math.cos(rad2);
+      const y2 = cy + effectiveR * Math.sin(rad2);
+
+      const x3 = cx + innerR * Math.cos(rad2);
+      const y3 = cy + innerR * Math.sin(rad2);
+      const x4 = cx + innerR * Math.cos(rad1);
+      const y4 = cy + innerR * Math.sin(rad1);
+
+      const largeArc = angleDelta > 180 ? 1 : 0;
+      path = `M ${x1} ${y1} A ${effectiveR} ${effectiveR} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x4} ${y4} Z`;
+    }
+
+    return {
+      ...slice,
+      idx,
+      fraction,
+      percentage: Math.round(fraction * 100),
+      path,
+      isHovered,
+    };
+  });
+
+  const activeSlice = hoveredIdx !== null ? validSlices[hoveredIdx] : null;
+  const activePct = activeSlice && chartTotal > 0 ? Math.round((activeSlice.count / chartTotal) * 100) : null;
+
+  return (
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: '300px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {icon}
+          <h2 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a', margin: 0 }}>
+            {title}
+          </h2>
+        </div>
+        {viewAllLink ? (
+          <Link href={viewAllLink} style={{ fontSize: '0.775rem', color: '#2563eb', fontWeight: '600', textDecoration: 'none' }}>
+            View all &rarr;
+          </Link>
+        ) : (
+          <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: '600' }}>
+            {total} total
+          </span>
+        )}
+      </div>
+
+      {validSlices.length === 0 ? (
+        <div style={{ color: '#64748b', fontSize: '0.85rem', padding: '36px 0', textAlign: 'center' }}>
+          No records logged yet.
+        </div>
+      ) : (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-around',
+            gap: '20px',
+            flexWrap: 'wrap',
+            flex: 1,
+            padding: '8px 0',
+          }}
+        >
+          {/* Pie / Donut SVG Graphic */}
+          <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+            <svg
+              width={size}
+              height={size}
+              viewBox={`0 0 ${size} ${size}`}
+              style={{ overflow: 'visible', cursor: 'pointer' }}
+            >
+              {slicesWithArcs.map((s) => (
+                <path
+                  key={s.label}
+                  d={s.path}
+                  fill={s.color}
+                  stroke="#ffffff"
+                  strokeWidth="2.5"
+                  opacity={hoveredIdx === null || hoveredIdx === s.idx ? 1 : 0.45}
+                  style={{
+                    transition: 'transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease',
+                    filter: s.isHovered ? 'drop-shadow(0 2px 6px rgba(0,0,0,0.18))' : 'none',
+                  }}
+                  onMouseEnter={() => setHoveredIdx(s.idx)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                />
+              ))}
+
+              {/* Center Metrics Display */}
+              <text
+                x={cx}
+                y={cy - 10}
+                textAnchor="middle"
+                style={{
+                  fontSize: '0.675rem',
+                  fontWeight: '700',
+                  fill: '#64748b',
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                  pointerEvents: 'none',
+                }}
+              >
+                {activeSlice ? (activeSlice.label.length > 13 ? activeSlice.label.substring(0, 11) + '…' : activeSlice.label) : 'Total'}
+              </text>
+              <text
+                x={cx}
+                y={cy + 12}
+                textAnchor="middle"
+                style={{
+                  fontSize: '1.35rem',
+                  fontWeight: '800',
+                  fill: '#0f172a',
+                  letterSpacing: '-0.02em',
+                  pointerEvents: 'none',
+                }}
+              >
+                {activeSlice ? activeSlice.count : total}
+              </text>
+              <text
+                x={cx}
+                y={cy + 26}
+                textAnchor="middle"
+                style={{
+                  fontSize: '0.675rem',
+                  fontWeight: '600',
+                  fill: activeSlice ? activeSlice.color : '#94a3b8',
+                  pointerEvents: 'none',
+                }}
+              >
+                {activeSlice ? `${activePct}%` : 'Plots'}
+              </text>
+            </svg>
+          </div>
+
+          {/* Legend and stats */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, minWidth: '170px' }}>
+            {data.map((item) => {
+              const sliceIdx = validSlices.findIndex((s) => s.label === item.label);
+              const isHovered = hoveredIdx === sliceIdx && sliceIdx !== -1;
+              const pct = chartTotal > 0 ? Math.round((item.count / chartTotal) * 100) : 0;
+
+              return (
+                <div
+                  key={item.label}
+                  onMouseEnter={() => sliceIdx !== -1 && setHoveredIdx(sliceIdx)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '6px 8px',
+                    borderRadius: '8px',
+                    background: isHovered ? '#f1f5f9' : 'transparent',
+                    cursor: sliceIdx !== -1 ? 'pointer' : 'default',
+                    transition: 'background 0.15s ease',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                    <span
+                      style={{
+                        width: '10px',
+                        height: '10px',
+                        borderRadius: '50%',
+                        background: item.color,
+                        flexShrink: 0,
+                        boxShadow: isHovered ? `0 0 0 3px ${item.color}33` : 'none',
+                        transition: 'box-shadow 0.15s ease',
+                      }}
+                    />
+                    <span
+                      style={{
+                        fontSize: '0.8rem',
+                        fontWeight: isHovered ? '700' : '600',
+                        color: isHovered ? '#0f172a' : '#334155',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, paddingLeft: '8px' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#0f172a' }}>
+                      {item.count}
+                    </span>
+                    <span style={{ fontSize: '0.725rem', color: '#94a3b8', fontWeight: '500', minWidth: '34px', textAlign: 'right' }}>
+                      {pct}%
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -279,185 +548,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Quick Action Navigation Tiles */}
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                <h2 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
-                  Quick Operations
-                </h2>
-                <span style={{ fontSize: '0.8rem', color: '#64748b' }}>Fast shortcuts to common workflows</span>
-              </div>
-
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-                  gap: '14px',
-                }}
-              >
-                <Link
-                  href="/plots"
-                  className="card card-interactive"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    padding: '18px 20px',
-                    borderColor: '#e2e8f0',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-                    <div
-                      style={{
-                        width: '38px',
-                        height: '38px',
-                        borderRadius: '10px',
-                        background: '#eff6ff',
-                        color: '#2563eb',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="11" cy="11" r="8" />
-                        <path d="m21 21-4.3-4.3" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: '700', color: '#0f172a', fontSize: '0.95rem' }}>Plot Search</div>
-                      <div style={{ color: '#64748b', fontSize: '0.75rem' }}>Filter by survey, owner, & status</div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#2563eb', fontSize: '0.8rem', fontWeight: '600', marginTop: '6px' }}>
-                    Explore records &rarr;
-                  </div>
-                </Link>
-
-                <Link
-                  href="/plots/new"
-                  className="card card-interactive"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    padding: '18px 20px',
-                    borderColor: '#e2e8f0',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-                    <div
-                      style={{
-                        width: '38px',
-                        height: '38px',
-                        borderRadius: '10px',
-                        background: '#ecfdf5',
-                        color: '#059669',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="8" x2="12" y2="16" />
-                        <line x1="8" y1="12" x2="16" y2="12" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: '700', color: '#0f172a', fontSize: '0.95rem' }}>Add New Plot</div>
-                      <div style={{ color: '#64748b', fontSize: '0.75rem' }}>Register ownership & fence state</div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#059669', fontSize: '0.8rem', fontWeight: '600', marginTop: '6px' }}>
-                    Create plot entry &rarr;
-                  </div>
-                </Link>
-
-                <Link
-                  href="/import"
-                  className="card card-interactive"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    padding: '18px 20px',
-                    borderColor: '#e2e8f0',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-                    <div
-                      style={{
-                        width: '38px',
-                        height: '38px',
-                        borderRadius: '10px',
-                        background: '#fef3c7',
-                        color: '#d97706',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                        <path d="M12 18v-6" />
-                        <path d="m9 15 3-3 3 3" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: '700', color: '#0f172a', fontSize: '0.95rem' }}>Import Excel</div>
-                      <div style={{ color: '#64748b', fontSize: '0.75rem' }}>Batch upload master spreadsheets</div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#d97706', fontSize: '0.8rem', fontWeight: '600', marginTop: '6px' }}>
-                    Start upload wizard &rarr;
-                  </div>
-                </Link>
-
-                <a
-                  href="/api/export"
-                  className="card card-interactive"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    padding: '18px 20px',
-                    borderColor: '#e2e8f0',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-                    <div
-                      style={{
-                        width: '38px',
-                        height: '38px',
-                        borderRadius: '10px',
-                        background: '#f1f5f9',
-                        color: '#475569',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="7 10 12 15 17 10" />
-                        <line x1="12" y1="15" x2="12" y2="3" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: '700', color: '#0f172a', fontSize: '0.95rem' }}>Export Data</div>
-                      <div style={{ color: '#64748b', fontSize: '0.75rem' }}>Download full directory in .xlsx</div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#475569', fontSize: '0.8rem', fontWeight: '600', marginTop: '6px' }}>
-                    Download file &rarr;
-                  </div>
-                </a>
-              </div>
-            </div>
-
-            {/* In-depth Analytics Breakdown Section */}
+            {/* In-depth Analytics Breakdown Section - Interactive Pie Charts */}
             <div
               style={{
                 display: 'grid',
@@ -465,139 +556,64 @@ export default function DashboardPage() {
                 gap: '20px',
               }}
             >
-              {/* Box 1: Perimeter & Fencing Status Tracker */}
-              <div className="card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div
-                      style={{
-                        width: '28px',
-                        height: '28px',
-                        borderRadius: '6px',
-                        background: '#eff6ff',
-                        color: '#2563eb',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                      </svg>
-                    </div>
-                    <h2 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a', margin: 0 }}>
-                      Fence Status Breakdown
-                    </h2>
+              {/* Fence Status Breakdown Pie Chart */}
+              <DonutPieChart
+                title="Fence Status Breakdown"
+                total={stats.total}
+                data={(stats.statsByFencing || []).map((f) => ({
+                  label: f.fencingStatus || 'Not Specified',
+                  count: f._count.id,
+                  color: getFenceColor(f.fencingStatus),
+                }))}
+                icon={
+                  <div
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '6px',
+                      background: '#eff6ff',
+                      color: '#2563eb',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                    </svg>
                   </div>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: '600' }}>
-                    {stats.total} total
-                  </span>
-                </div>
+                }
+              />
 
-                {stats.statsByFencing && stats.statsByFencing.length > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    {stats.statsByFencing.map((f) => {
-                      const count = f._count.id;
-                      const pct = stats.total > 0 ? Math.round((count / stats.total) * 100) : 0;
-                      return (
-                        <div key={f.fencingStatus || 'unspecified'}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                            <span className={`badge ${getStatusColor(f.fencingStatus)}`} style={{ fontSize: '0.75rem' }}>
-                              {f.fencingStatus || 'Not Specified'}
-                            </span>
-                            <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#0f172a' }}>
-                              {count} <span style={{ color: '#94a3b8', fontWeight: '400', fontSize: '0.75rem' }}>({pct}%)</span>
-                            </div>
-                          </div>
-                          <div style={{ width: '100%', height: '7px', background: '#f1f5f9', borderRadius: '9999px', overflow: 'hidden' }}>
-                            <div
-                              style={{
-                                width: `${pct}%`,
-                                height: '100%',
-                                background: f.fencingStatus?.toLowerCase().includes('collapse') || f.fencingStatus?.toLowerCase().includes('damage')
-                                  ? '#ef4444'
-                                  : f.fencingStatus?.toLowerCase() === 'fenced'
-                                  ? '#3b82f6'
-                                  : '#f59e0b',
-                                borderRadius: '9999px',
-                                transition: 'width 0.4s ease',
-                              }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
+              {/* Plot Status Health Pie Chart */}
+              <DonutPieChart
+                title="Plot Status Health"
+                total={stats.total}
+                viewAllLink="/plots"
+                data={stats.statsByStatus.map((s) => ({
+                  label: s.plotStatus || 'Unknown',
+                  count: s._count.id,
+                  color: getPlotHealthColor(s.plotStatus),
+                }))}
+                icon={
+                  <div
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '6px',
+                      background: '#ecfdf5',
+                      color: '#059669',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                    </svg>
                   </div>
-                ) : (
-                  <div style={{ color: '#64748b', fontSize: '0.85rem', padding: '16px 0' }}>
-                    No fencing status information logged yet.
-                  </div>
-                )}
-              </div>
-
-              {/* Box 2: Plot Status Distribution */}
-              <div className="card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div
-                      style={{
-                        width: '28px',
-                        height: '28px',
-                        borderRadius: '6px',
-                        background: '#ecfdf5',
-                        color: '#059669',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                      </svg>
-                    </div>
-                    <h2 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a', margin: 0 }}>
-                      Plot Status Health
-                    </h2>
-                  </div>
-                  <Link href="/plots" style={{ fontSize: '0.775rem', color: '#2563eb', fontWeight: '600', textDecoration: 'none' }}>
-                    View all &rarr;
-                  </Link>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  {stats.statsByStatus.map((s) => {
-                    const count = s._count.id;
-                    const pct = stats.total > 0 ? Math.round((count / stats.total) * 100) : 0;
-                    return (
-                      <div key={s.plotStatus || 'unknown'}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                          <span className={`badge ${getStatusColor(s.plotStatus)}`}>
-                            {s.plotStatus || 'Unknown'}
-                          </span>
-                          <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#0f172a' }}>
-                            {count} <span style={{ color: '#94a3b8', fontWeight: '400', fontSize: '0.75rem' }}>({pct}%)</span>
-                          </div>
-                        </div>
-                        <div style={{ width: '100%', height: '7px', background: '#f1f5f9', borderRadius: '9999px', overflow: 'hidden' }}>
-                          <div
-                            style={{
-                              width: `${pct}%`,
-                              height: '100%',
-                              background: s.plotStatus?.toLowerCase().includes('clear')
-                                ? '#10b981'
-                                : s.plotStatus?.toLowerCase().includes('encroach')
-                                ? '#ef4444'
-                                : '#3b82f6',
-                              borderRadius: '9999px',
-                              transition: 'width 0.4s ease',
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+                }
+              />
             </div>
 
             {/* Box 3: Venture Distribution Table */}

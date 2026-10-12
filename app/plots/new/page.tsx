@@ -1,42 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AppLayout from '@/components/AppLayout';
+import {
+  PLOT_STATUS_OPTIONS,
+  LRS_STATUS_OPTIONS,
+  FENCING_STATUS_OPTIONS,
+  PAYMENT_TYPES,
+  DEFAULT_VENTURES,
+  SRO_OPTIONS,
+  DIGITAL_SURVEY_OPTIONS,
+  type PaymentTypeOption,
+} from '@/lib/constants';
 
-export const PLOT_STATUS_OPTIONS = [
-  'Clear',
-  'Encroached',
-  'Vacant',
-  'Cut plot',
-  'Clear - for re-sale',
-];
-
-export const LRS_STATUS_OPTIONS = [
-  'Applied',
-  'Not applied',
-  'Pending L1',
-  'Pending L2',
-  'Pending L3',
-  'Pending L4',
-  'Rejected',
-];
-
-export const FENCING_STATUS_OPTIONS = [
-  'Fenced',
-  'Not Fenced',
-  'Fencing Collapsed / Damaged',
-];
-
-export const PAYMENT_TYPES = [
-  'Membership',
-  'Survey',
-  'Membership & Survey',
-  'Others',
-] as const;
-
-export type PaymentTypeOption = (typeof PAYMENT_TYPES)[number];
+export {
+  PLOT_STATUS_OPTIONS,
+  LRS_STATUS_OPTIONS,
+  FENCING_STATUS_OPTIONS,
+  PAYMENT_TYPES,
+  SRO_OPTIONS,
+  DIGITAL_SURVEY_OPTIONS,
+  type PaymentTypeOption,
+};
 
 interface PaymentEntry {
   paymentType: string;
@@ -54,6 +41,20 @@ export default function NewPlotPage() {
   const [error, setError] = useState('');
   const [payments, setPayments] = useState<PaymentEntry[]>([]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [ventures, setVentures] = useState<string[]>([...DEFAULT_VENTURES]);
+  const [isCustomVenture, setIsCustomVenture] = useState(false);
+  const [isCustomSro, setIsCustomSro] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/filters')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.ventures && Array.isArray(data.ventures)) {
+          setVentures(data.ventures);
+        }
+      })
+      .catch((err) => console.error('Failed to load ventures:', err));
+  }, []);
 
   const [form, setForm] = useState({
     serialNumber: '',
@@ -63,6 +64,8 @@ export default function NewPlotPage() {
     plotStatus: 'Clear',
     lrsStatus: 'Applied',
     fencingStatus: 'Not Fenced',
+    digitalSurvey: 'Not Done',
+    description: '',
     remarks: '',
     ownerName: '',
     ownerMobile: '',
@@ -72,7 +75,7 @@ export default function NewPlotPage() {
     relationWithOwner: 'Self',
     saleDeedNumber: '',
     saleDeedDate: '',
-    registrationOffice: '',
+    registrationOffice: SRO_OPTIONS[0] as string,
     saleCount: '1',
   });
 
@@ -302,14 +305,84 @@ export default function NewPlotPage() {
                   placeholder="e.g. Sy No. 123"
                 />
               </div>
+              {/* DROPDOWN: Venture */}
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Venture</label>
-                <input
-                  className="form-input"
-                  value={form.venture}
-                  onChange={(e) => set('venture', e.target.value)}
-                  placeholder="Colony / Venture name"
-                />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <label className="form-label" style={{ margin: 0 }}>Venture</label>
+                  {!isCustomVenture ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomVenture(true);
+                        set('venture', '');
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#2563eb',
+                        fontSize: '0.75rem',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                    >
+                      + Type New Venture
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomVenture(false);
+                        set('venture', ventures[0] || '');
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#64748b',
+                        fontSize: '0.75rem',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                    >
+                      &larr; Select from List
+                    </button>
+                  )}
+                </div>
+
+                {!isCustomVenture ? (
+                  <select
+                    className="form-input"
+                    value={form.venture}
+                    onChange={(e) => {
+                      if (e.target.value === '__add_new__') {
+                        setIsCustomVenture(true);
+                        set('venture', '');
+                      } else {
+                        set('venture', e.target.value);
+                      }
+                    }}
+                  >
+                    <option value="">Select Venture</option>
+                    {ventures.map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
+                    {form.venture && !ventures.includes(form.venture) && (
+                      <option value={form.venture}>{form.venture}</option>
+                    )}
+                    <option value="__add_new__">+ Add New Venture...</option>
+                  </select>
+                ) : (
+                  <input
+                    className="form-input"
+                    value={form.venture}
+                    onChange={(e) => set('venture', e.target.value)}
+                    placeholder="Enter new colony / venture name"
+                    autoFocus
+                  />
+                )}
               </div>
 
               {/* DROPDOWN 1: Plot Status */}
@@ -360,6 +433,33 @@ export default function NewPlotPage() {
                 </select>
               </div>
 
+              {/* DROPDOWN 4: Digital Survey */}
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Digital Survey</label>
+                <select
+                  className="form-input"
+                  value={form.digitalSurvey}
+                  onChange={(e) => set('digitalSurvey', e.target.value)}
+                >
+                  {DIGITAL_SURVEY_OPTIONS.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group" style={{ margin: 0, gridColumn: '1 / -1' }}>
+                <label className="form-label">Description</label>
+                <textarea
+                  className="form-input"
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) => set('description', e.target.value)}
+                  placeholder="Plot description, boundaries, landmarks, or details..."
+                />
+              </div>
+
               <div className="form-group" style={{ margin: 0, gridColumn: '1 / -1' }}>
                 <label className="form-label">Remarks</label>
                 <textarea
@@ -395,15 +495,89 @@ export default function NewPlotPage() {
                   onChange={(e) => set('saleDeedDate', e.target.value)}
                 />
               </div>
+
+              {/* DROPDOWN: Registered at SRO */}
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Registration Office</label>
-                <input
-                  className="form-input"
-                  value={form.registrationOffice}
-                  onChange={(e) => set('registrationOffice', e.target.value)}
-                  placeholder="Sub-Registrar Office"
-                />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <label className="form-label" style={{ margin: 0 }}>
+                    Registered at SRO <span style={{ color: '#ef4444' }}>*</span>
+                  </label>
+                  {!isCustomSro ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomSro(true);
+                        set('registrationOffice', '');
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#2563eb',
+                        fontSize: '0.75rem',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                    >
+                      + Other SRO
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomSro(false);
+                        set('registrationOffice', SRO_OPTIONS[0]);
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#64748b',
+                        fontSize: '0.75rem',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                    >
+                      &larr; Select from List
+                    </button>
+                  )}
+                </div>
+
+                {!isCustomSro ? (
+                  <select
+                    className="form-input"
+                    value={form.registrationOffice}
+                    onChange={(e) => {
+                      if (e.target.value === '__add_custom__') {
+                        setIsCustomSro(true);
+                        set('registrationOffice', '');
+                      } else {
+                        set('registrationOffice', e.target.value);
+                      }
+                    }}
+                  >
+                    <option value="">Select SRO...</option>
+                    {SRO_OPTIONS.map((sro) => (
+                      <option key={sro} value={sro}>
+                        {sro}
+                      </option>
+                    ))}
+                    {form.registrationOffice && !SRO_OPTIONS.includes(form.registrationOffice as any) && (
+                      <option value={form.registrationOffice}>{form.registrationOffice}</option>
+                    )}
+                    <option value="__add_custom__">+ Other SRO...</option>
+                  </select>
+                ) : (
+                  <input
+                    className="form-input"
+                    value={form.registrationOffice}
+                    onChange={(e) => set('registrationOffice', e.target.value)}
+                    placeholder="Enter SRO name (e.g. SRO Office Name)"
+                    autoFocus
+                  />
+                )}
               </div>
+
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">Sale Count</label>
                 <input

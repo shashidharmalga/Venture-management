@@ -8,6 +8,8 @@ export const plotSchema = z.object({
   plotStatus: z.string().optional(),
   lrsStatus: z.string().optional(),
   fencingStatus: z.string().optional(),
+  digitalSurvey: z.string().optional(),
+  description: z.string().optional(),
   remarks: z.string().optional(),
 
   // Owner
@@ -22,6 +24,7 @@ export const plotSchema = z.object({
   saleDeedNumber: z.string().optional(),
   saleDeedDate: z.string().optional(),
   registrationOffice: z.string().optional(),
+  registeredAtSro: z.string().optional(),
   saleCount: z.number().optional(),
 
   // Payments
