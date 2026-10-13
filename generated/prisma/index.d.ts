@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type Plot = $Result.DefaultSelection<Prisma.$PlotPayload>
 /**
+ * Model PlotImage
+ * 
+ */
+export type PlotImage = $Result.DefaultSelection<Prisma.$PlotImagePayload>
+/**
  * Model Owner
  * 
  */
@@ -203,6 +208,16 @@ export class PrismaClient<
     * ```
     */
   get plot(): Prisma.PlotDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.plotImage`: Exposes CRUD operations for the **PlotImage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PlotImages
+    * const plotImages = await prisma.plotImage.findMany()
+    * ```
+    */
+  get plotImage(): Prisma.PlotImageDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.owner`: Exposes CRUD operations for the **Owner** model.
@@ -701,6 +716,7 @@ export namespace Prisma {
 
   export const ModelName: {
     Plot: 'Plot',
+    PlotImage: 'PlotImage',
     Owner: 'Owner',
     SaleInfo: 'SaleInfo',
     Payment: 'Payment',
@@ -721,7 +737,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "plot" | "owner" | "saleInfo" | "payment" | "user" | "auditLog"
+      modelProps: "plot" | "plotImage" | "owner" | "saleInfo" | "payment" | "user" | "auditLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -796,6 +812,80 @@ export namespace Prisma {
           count: {
             args: Prisma.PlotCountArgs<ExtArgs>
             result: $Utils.Optional<PlotCountAggregateOutputType> | number
+          }
+        }
+      }
+      PlotImage: {
+        payload: Prisma.$PlotImagePayload<ExtArgs>
+        fields: Prisma.PlotImageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PlotImageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PlotImageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload>
+          }
+          findFirst: {
+            args: Prisma.PlotImageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PlotImageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload>
+          }
+          findMany: {
+            args: Prisma.PlotImageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload>[]
+          }
+          create: {
+            args: Prisma.PlotImageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload>
+          }
+          createMany: {
+            args: Prisma.PlotImageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PlotImageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload>[]
+          }
+          delete: {
+            args: Prisma.PlotImageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload>
+          }
+          update: {
+            args: Prisma.PlotImageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload>
+          }
+          deleteMany: {
+            args: Prisma.PlotImageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PlotImageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PlotImageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload>[]
+          }
+          upsert: {
+            args: Prisma.PlotImageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlotImagePayload>
+          }
+          aggregate: {
+            args: Prisma.PlotImageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePlotImage>
+          }
+          groupBy: {
+            args: Prisma.PlotImageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PlotImageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PlotImageCountArgs<ExtArgs>
+            result: $Utils.Optional<PlotImageCountAggregateOutputType> | number
           }
         }
       }
@@ -1293,6 +1383,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     plot?: PlotOmit
+    plotImage?: PlotImageOmit
     owner?: OwnerOmit
     saleInfo?: SaleInfoOmit
     payment?: PaymentOmit
@@ -1379,11 +1470,13 @@ export namespace Prisma {
 
   export type PlotCountOutputType = {
     payments: number
+    images: number
     auditLogs: number
   }
 
   export type PlotCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     payments?: boolean | PlotCountOutputTypeCountPaymentsArgs
+    images?: boolean | PlotCountOutputTypeCountImagesArgs
     auditLogs?: boolean | PlotCountOutputTypeCountAuditLogsArgs
   }
 
@@ -1403,6 +1496,13 @@ export namespace Prisma {
    */
   export type PlotCountOutputTypeCountPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PaymentWhereInput
+  }
+
+  /**
+   * PlotCountOutputType without action
+   */
+  export type PlotCountOutputTypeCountImagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PlotImageWhereInput
   }
 
   /**
@@ -1468,6 +1568,8 @@ export namespace Prisma {
     plotStatus: string | null
     lrsStatus: string | null
     fencingStatus: string | null
+    digitalSurvey: string | null
+    description: string | null
     remarks: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -1483,6 +1585,8 @@ export namespace Prisma {
     plotStatus: string | null
     lrsStatus: string | null
     fencingStatus: string | null
+    digitalSurvey: string | null
+    description: string | null
     remarks: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -1498,6 +1602,8 @@ export namespace Prisma {
     plotStatus: number
     lrsStatus: number
     fencingStatus: number
+    digitalSurvey: number
+    description: number
     remarks: number
     createdAt: number
     updatedAt: number
@@ -1515,6 +1621,8 @@ export namespace Prisma {
     plotStatus?: true
     lrsStatus?: true
     fencingStatus?: true
+    digitalSurvey?: true
+    description?: true
     remarks?: true
     createdAt?: true
     updatedAt?: true
@@ -1530,6 +1638,8 @@ export namespace Prisma {
     plotStatus?: true
     lrsStatus?: true
     fencingStatus?: true
+    digitalSurvey?: true
+    description?: true
     remarks?: true
     createdAt?: true
     updatedAt?: true
@@ -1545,6 +1655,8 @@ export namespace Prisma {
     plotStatus?: true
     lrsStatus?: true
     fencingStatus?: true
+    digitalSurvey?: true
+    description?: true
     remarks?: true
     createdAt?: true
     updatedAt?: true
@@ -1633,6 +1745,8 @@ export namespace Prisma {
     plotStatus: string | null
     lrsStatus: string | null
     fencingStatus: string | null
+    digitalSurvey: string | null
+    description: string | null
     remarks: string | null
     createdAt: Date
     updatedAt: Date
@@ -1665,12 +1779,15 @@ export namespace Prisma {
     plotStatus?: boolean
     lrsStatus?: boolean
     fencingStatus?: boolean
+    digitalSurvey?: boolean
+    description?: boolean
     remarks?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     owner?: boolean | Plot$ownerArgs<ExtArgs>
     saleInfo?: boolean | Plot$saleInfoArgs<ExtArgs>
     payments?: boolean | Plot$paymentsArgs<ExtArgs>
+    images?: boolean | Plot$imagesArgs<ExtArgs>
     auditLogs?: boolean | Plot$auditLogsArgs<ExtArgs>
     _count?: boolean | PlotCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["plot"]>
@@ -1685,6 +1802,8 @@ export namespace Prisma {
     plotStatus?: boolean
     lrsStatus?: boolean
     fencingStatus?: boolean
+    digitalSurvey?: boolean
+    description?: boolean
     remarks?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -1700,6 +1819,8 @@ export namespace Prisma {
     plotStatus?: boolean
     lrsStatus?: boolean
     fencingStatus?: boolean
+    digitalSurvey?: boolean
+    description?: boolean
     remarks?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -1715,16 +1836,19 @@ export namespace Prisma {
     plotStatus?: boolean
     lrsStatus?: boolean
     fencingStatus?: boolean
+    digitalSurvey?: boolean
+    description?: boolean
     remarks?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PlotOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "serialNumber" | "plotNumber" | "plotArea" | "surveyNumber" | "venture" | "plotStatus" | "lrsStatus" | "fencingStatus" | "remarks" | "createdAt" | "updatedAt", ExtArgs["result"]["plot"]>
+  export type PlotOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "serialNumber" | "plotNumber" | "plotArea" | "surveyNumber" | "venture" | "plotStatus" | "lrsStatus" | "fencingStatus" | "digitalSurvey" | "description" | "remarks" | "createdAt" | "updatedAt", ExtArgs["result"]["plot"]>
   export type PlotInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     owner?: boolean | Plot$ownerArgs<ExtArgs>
     saleInfo?: boolean | Plot$saleInfoArgs<ExtArgs>
     payments?: boolean | Plot$paymentsArgs<ExtArgs>
+    images?: boolean | Plot$imagesArgs<ExtArgs>
     auditLogs?: boolean | Plot$auditLogsArgs<ExtArgs>
     _count?: boolean | PlotCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -1737,6 +1861,7 @@ export namespace Prisma {
       owner: Prisma.$OwnerPayload<ExtArgs> | null
       saleInfo: Prisma.$SaleInfoPayload<ExtArgs> | null
       payments: Prisma.$PaymentPayload<ExtArgs>[]
+      images: Prisma.$PlotImagePayload<ExtArgs>[]
       auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -1749,6 +1874,8 @@ export namespace Prisma {
       plotStatus: string | null
       lrsStatus: string | null
       fencingStatus: string | null
+      digitalSurvey: string | null
+      description: string | null
       remarks: string | null
       createdAt: Date
       updatedAt: Date
@@ -2149,6 +2276,7 @@ export namespace Prisma {
     owner<T extends Plot$ownerArgs<ExtArgs> = {}>(args?: Subset<T, Plot$ownerArgs<ExtArgs>>): Prisma__OwnerClient<$Result.GetResult<Prisma.$OwnerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     saleInfo<T extends Plot$saleInfoArgs<ExtArgs> = {}>(args?: Subset<T, Plot$saleInfoArgs<ExtArgs>>): Prisma__SaleInfoClient<$Result.GetResult<Prisma.$SaleInfoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     payments<T extends Plot$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, Plot$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    images<T extends Plot$imagesArgs<ExtArgs> = {}>(args?: Subset<T, Plot$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     auditLogs<T extends Plot$auditLogsArgs<ExtArgs> = {}>(args?: Subset<T, Plot$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2188,6 +2316,8 @@ export namespace Prisma {
     readonly plotStatus: FieldRef<"Plot", 'String'>
     readonly lrsStatus: FieldRef<"Plot", 'String'>
     readonly fencingStatus: FieldRef<"Plot", 'String'>
+    readonly digitalSurvey: FieldRef<"Plot", 'String'>
+    readonly description: FieldRef<"Plot", 'String'>
     readonly remarks: FieldRef<"Plot", 'String'>
     readonly createdAt: FieldRef<"Plot", 'DateTime'>
     readonly updatedAt: FieldRef<"Plot", 'DateTime'>
@@ -2646,6 +2776,30 @@ export namespace Prisma {
   }
 
   /**
+   * Plot.images
+   */
+  export type Plot$imagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    where?: PlotImageWhereInput
+    orderBy?: PlotImageOrderByWithRelationInput | PlotImageOrderByWithRelationInput[]
+    cursor?: PlotImageWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PlotImageScalarFieldEnum | PlotImageScalarFieldEnum[]
+  }
+
+  /**
    * Plot.auditLogs
    */
   export type Plot$auditLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2685,6 +2839,1129 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: PlotInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PlotImage
+   */
+
+  export type AggregatePlotImage = {
+    _count: PlotImageCountAggregateOutputType | null
+    _avg: PlotImageAvgAggregateOutputType | null
+    _sum: PlotImageSumAggregateOutputType | null
+    _min: PlotImageMinAggregateOutputType | null
+    _max: PlotImageMaxAggregateOutputType | null
+  }
+
+  export type PlotImageAvgAggregateOutputType = {
+    fileSize: number | null
+  }
+
+  export type PlotImageSumAggregateOutputType = {
+    fileSize: number | null
+  }
+
+  export type PlotImageMinAggregateOutputType = {
+    id: string | null
+    plotId: string | null
+    fileName: string | null
+    mimeType: string | null
+    data: Bytes | null
+    fileSize: number | null
+    createdAt: Date | null
+  }
+
+  export type PlotImageMaxAggregateOutputType = {
+    id: string | null
+    plotId: string | null
+    fileName: string | null
+    mimeType: string | null
+    data: Bytes | null
+    fileSize: number | null
+    createdAt: Date | null
+  }
+
+  export type PlotImageCountAggregateOutputType = {
+    id: number
+    plotId: number
+    fileName: number
+    mimeType: number
+    data: number
+    fileSize: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PlotImageAvgAggregateInputType = {
+    fileSize?: true
+  }
+
+  export type PlotImageSumAggregateInputType = {
+    fileSize?: true
+  }
+
+  export type PlotImageMinAggregateInputType = {
+    id?: true
+    plotId?: true
+    fileName?: true
+    mimeType?: true
+    data?: true
+    fileSize?: true
+    createdAt?: true
+  }
+
+  export type PlotImageMaxAggregateInputType = {
+    id?: true
+    plotId?: true
+    fileName?: true
+    mimeType?: true
+    data?: true
+    fileSize?: true
+    createdAt?: true
+  }
+
+  export type PlotImageCountAggregateInputType = {
+    id?: true
+    plotId?: true
+    fileName?: true
+    mimeType?: true
+    data?: true
+    fileSize?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PlotImageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlotImage to aggregate.
+     */
+    where?: PlotImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlotImages to fetch.
+     */
+    orderBy?: PlotImageOrderByWithRelationInput | PlotImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PlotImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlotImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlotImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PlotImages
+    **/
+    _count?: true | PlotImageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PlotImageAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PlotImageSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PlotImageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PlotImageMaxAggregateInputType
+  }
+
+  export type GetPlotImageAggregateType<T extends PlotImageAggregateArgs> = {
+        [P in keyof T & keyof AggregatePlotImage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePlotImage[P]>
+      : GetScalarType<T[P], AggregatePlotImage[P]>
+  }
+
+
+
+
+  export type PlotImageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PlotImageWhereInput
+    orderBy?: PlotImageOrderByWithAggregationInput | PlotImageOrderByWithAggregationInput[]
+    by: PlotImageScalarFieldEnum[] | PlotImageScalarFieldEnum
+    having?: PlotImageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PlotImageCountAggregateInputType | true
+    _avg?: PlotImageAvgAggregateInputType
+    _sum?: PlotImageSumAggregateInputType
+    _min?: PlotImageMinAggregateInputType
+    _max?: PlotImageMaxAggregateInputType
+  }
+
+  export type PlotImageGroupByOutputType = {
+    id: string
+    plotId: string
+    fileName: string
+    mimeType: string
+    data: Bytes
+    fileSize: number
+    createdAt: Date
+    _count: PlotImageCountAggregateOutputType | null
+    _avg: PlotImageAvgAggregateOutputType | null
+    _sum: PlotImageSumAggregateOutputType | null
+    _min: PlotImageMinAggregateOutputType | null
+    _max: PlotImageMaxAggregateOutputType | null
+  }
+
+  type GetPlotImageGroupByPayload<T extends PlotImageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PlotImageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PlotImageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PlotImageGroupByOutputType[P]>
+            : GetScalarType<T[P], PlotImageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PlotImageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    plotId?: boolean
+    fileName?: boolean
+    mimeType?: boolean
+    data?: boolean
+    fileSize?: boolean
+    createdAt?: boolean
+    plot?: boolean | PlotDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["plotImage"]>
+
+  export type PlotImageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    plotId?: boolean
+    fileName?: boolean
+    mimeType?: boolean
+    data?: boolean
+    fileSize?: boolean
+    createdAt?: boolean
+    plot?: boolean | PlotDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["plotImage"]>
+
+  export type PlotImageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    plotId?: boolean
+    fileName?: boolean
+    mimeType?: boolean
+    data?: boolean
+    fileSize?: boolean
+    createdAt?: boolean
+    plot?: boolean | PlotDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["plotImage"]>
+
+  export type PlotImageSelectScalar = {
+    id?: boolean
+    plotId?: boolean
+    fileName?: boolean
+    mimeType?: boolean
+    data?: boolean
+    fileSize?: boolean
+    createdAt?: boolean
+  }
+
+  export type PlotImageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "plotId" | "fileName" | "mimeType" | "data" | "fileSize" | "createdAt", ExtArgs["result"]["plotImage"]>
+  export type PlotImageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    plot?: boolean | PlotDefaultArgs<ExtArgs>
+  }
+  export type PlotImageIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    plot?: boolean | PlotDefaultArgs<ExtArgs>
+  }
+  export type PlotImageIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    plot?: boolean | PlotDefaultArgs<ExtArgs>
+  }
+
+  export type $PlotImagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PlotImage"
+    objects: {
+      plot: Prisma.$PlotPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      plotId: string
+      fileName: string
+      mimeType: string
+      data: Prisma.Bytes
+      fileSize: number
+      createdAt: Date
+    }, ExtArgs["result"]["plotImage"]>
+    composites: {}
+  }
+
+  type PlotImageGetPayload<S extends boolean | null | undefined | PlotImageDefaultArgs> = $Result.GetResult<Prisma.$PlotImagePayload, S>
+
+  type PlotImageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PlotImageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PlotImageCountAggregateInputType | true
+    }
+
+  export interface PlotImageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PlotImage'], meta: { name: 'PlotImage' } }
+    /**
+     * Find zero or one PlotImage that matches the filter.
+     * @param {PlotImageFindUniqueArgs} args - Arguments to find a PlotImage
+     * @example
+     * // Get one PlotImage
+     * const plotImage = await prisma.plotImage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PlotImageFindUniqueArgs>(args: SelectSubset<T, PlotImageFindUniqueArgs<ExtArgs>>): Prisma__PlotImageClient<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PlotImage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PlotImageFindUniqueOrThrowArgs} args - Arguments to find a PlotImage
+     * @example
+     * // Get one PlotImage
+     * const plotImage = await prisma.plotImage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PlotImageFindUniqueOrThrowArgs>(args: SelectSubset<T, PlotImageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PlotImageClient<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlotImage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlotImageFindFirstArgs} args - Arguments to find a PlotImage
+     * @example
+     * // Get one PlotImage
+     * const plotImage = await prisma.plotImage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PlotImageFindFirstArgs>(args?: SelectSubset<T, PlotImageFindFirstArgs<ExtArgs>>): Prisma__PlotImageClient<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlotImage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlotImageFindFirstOrThrowArgs} args - Arguments to find a PlotImage
+     * @example
+     * // Get one PlotImage
+     * const plotImage = await prisma.plotImage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PlotImageFindFirstOrThrowArgs>(args?: SelectSubset<T, PlotImageFindFirstOrThrowArgs<ExtArgs>>): Prisma__PlotImageClient<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PlotImages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlotImageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PlotImages
+     * const plotImages = await prisma.plotImage.findMany()
+     * 
+     * // Get first 10 PlotImages
+     * const plotImages = await prisma.plotImage.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const plotImageWithIdOnly = await prisma.plotImage.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PlotImageFindManyArgs>(args?: SelectSubset<T, PlotImageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PlotImage.
+     * @param {PlotImageCreateArgs} args - Arguments to create a PlotImage.
+     * @example
+     * // Create one PlotImage
+     * const PlotImage = await prisma.plotImage.create({
+     *   data: {
+     *     // ... data to create a PlotImage
+     *   }
+     * })
+     * 
+     */
+    create<T extends PlotImageCreateArgs>(args: SelectSubset<T, PlotImageCreateArgs<ExtArgs>>): Prisma__PlotImageClient<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PlotImages.
+     * @param {PlotImageCreateManyArgs} args - Arguments to create many PlotImages.
+     * @example
+     * // Create many PlotImages
+     * const plotImage = await prisma.plotImage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PlotImageCreateManyArgs>(args?: SelectSubset<T, PlotImageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PlotImages and returns the data saved in the database.
+     * @param {PlotImageCreateManyAndReturnArgs} args - Arguments to create many PlotImages.
+     * @example
+     * // Create many PlotImages
+     * const plotImage = await prisma.plotImage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PlotImages and only return the `id`
+     * const plotImageWithIdOnly = await prisma.plotImage.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PlotImageCreateManyAndReturnArgs>(args?: SelectSubset<T, PlotImageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PlotImage.
+     * @param {PlotImageDeleteArgs} args - Arguments to delete one PlotImage.
+     * @example
+     * // Delete one PlotImage
+     * const PlotImage = await prisma.plotImage.delete({
+     *   where: {
+     *     // ... filter to delete one PlotImage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PlotImageDeleteArgs>(args: SelectSubset<T, PlotImageDeleteArgs<ExtArgs>>): Prisma__PlotImageClient<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PlotImage.
+     * @param {PlotImageUpdateArgs} args - Arguments to update one PlotImage.
+     * @example
+     * // Update one PlotImage
+     * const plotImage = await prisma.plotImage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PlotImageUpdateArgs>(args: SelectSubset<T, PlotImageUpdateArgs<ExtArgs>>): Prisma__PlotImageClient<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PlotImages.
+     * @param {PlotImageDeleteManyArgs} args - Arguments to filter PlotImages to delete.
+     * @example
+     * // Delete a few PlotImages
+     * const { count } = await prisma.plotImage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PlotImageDeleteManyArgs>(args?: SelectSubset<T, PlotImageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlotImages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlotImageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PlotImages
+     * const plotImage = await prisma.plotImage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PlotImageUpdateManyArgs>(args: SelectSubset<T, PlotImageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlotImages and returns the data updated in the database.
+     * @param {PlotImageUpdateManyAndReturnArgs} args - Arguments to update many PlotImages.
+     * @example
+     * // Update many PlotImages
+     * const plotImage = await prisma.plotImage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PlotImages and only return the `id`
+     * const plotImageWithIdOnly = await prisma.plotImage.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PlotImageUpdateManyAndReturnArgs>(args: SelectSubset<T, PlotImageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PlotImage.
+     * @param {PlotImageUpsertArgs} args - Arguments to update or create a PlotImage.
+     * @example
+     * // Update or create a PlotImage
+     * const plotImage = await prisma.plotImage.upsert({
+     *   create: {
+     *     // ... data to create a PlotImage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PlotImage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PlotImageUpsertArgs>(args: SelectSubset<T, PlotImageUpsertArgs<ExtArgs>>): Prisma__PlotImageClient<$Result.GetResult<Prisma.$PlotImagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PlotImages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlotImageCountArgs} args - Arguments to filter PlotImages to count.
+     * @example
+     * // Count the number of PlotImages
+     * const count = await prisma.plotImage.count({
+     *   where: {
+     *     // ... the filter for the PlotImages we want to count
+     *   }
+     * })
+    **/
+    count<T extends PlotImageCountArgs>(
+      args?: Subset<T, PlotImageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PlotImageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PlotImage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlotImageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PlotImageAggregateArgs>(args: Subset<T, PlotImageAggregateArgs>): Prisma.PrismaPromise<GetPlotImageAggregateType<T>>
+
+    /**
+     * Group by PlotImage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlotImageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PlotImageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PlotImageGroupByArgs['orderBy'] }
+        : { orderBy?: PlotImageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PlotImageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPlotImageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PlotImage model
+   */
+  readonly fields: PlotImageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PlotImage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PlotImageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    plot<T extends PlotDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PlotDefaultArgs<ExtArgs>>): Prisma__PlotClient<$Result.GetResult<Prisma.$PlotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PlotImage model
+   */
+  interface PlotImageFieldRefs {
+    readonly id: FieldRef<"PlotImage", 'String'>
+    readonly plotId: FieldRef<"PlotImage", 'String'>
+    readonly fileName: FieldRef<"PlotImage", 'String'>
+    readonly mimeType: FieldRef<"PlotImage", 'String'>
+    readonly data: FieldRef<"PlotImage", 'Bytes'>
+    readonly fileSize: FieldRef<"PlotImage", 'Int'>
+    readonly createdAt: FieldRef<"PlotImage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PlotImage findUnique
+   */
+  export type PlotImageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    /**
+     * Filter, which PlotImage to fetch.
+     */
+    where: PlotImageWhereUniqueInput
+  }
+
+  /**
+   * PlotImage findUniqueOrThrow
+   */
+  export type PlotImageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    /**
+     * Filter, which PlotImage to fetch.
+     */
+    where: PlotImageWhereUniqueInput
+  }
+
+  /**
+   * PlotImage findFirst
+   */
+  export type PlotImageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    /**
+     * Filter, which PlotImage to fetch.
+     */
+    where?: PlotImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlotImages to fetch.
+     */
+    orderBy?: PlotImageOrderByWithRelationInput | PlotImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlotImages.
+     */
+    cursor?: PlotImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlotImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlotImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlotImages.
+     */
+    distinct?: PlotImageScalarFieldEnum | PlotImageScalarFieldEnum[]
+  }
+
+  /**
+   * PlotImage findFirstOrThrow
+   */
+  export type PlotImageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    /**
+     * Filter, which PlotImage to fetch.
+     */
+    where?: PlotImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlotImages to fetch.
+     */
+    orderBy?: PlotImageOrderByWithRelationInput | PlotImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlotImages.
+     */
+    cursor?: PlotImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlotImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlotImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlotImages.
+     */
+    distinct?: PlotImageScalarFieldEnum | PlotImageScalarFieldEnum[]
+  }
+
+  /**
+   * PlotImage findMany
+   */
+  export type PlotImageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    /**
+     * Filter, which PlotImages to fetch.
+     */
+    where?: PlotImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlotImages to fetch.
+     */
+    orderBy?: PlotImageOrderByWithRelationInput | PlotImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PlotImages.
+     */
+    cursor?: PlotImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlotImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlotImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlotImages.
+     */
+    distinct?: PlotImageScalarFieldEnum | PlotImageScalarFieldEnum[]
+  }
+
+  /**
+   * PlotImage create
+   */
+  export type PlotImageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PlotImage.
+     */
+    data: XOR<PlotImageCreateInput, PlotImageUncheckedCreateInput>
+  }
+
+  /**
+   * PlotImage createMany
+   */
+  export type PlotImageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PlotImages.
+     */
+    data: PlotImageCreateManyInput | PlotImageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PlotImage createManyAndReturn
+   */
+  export type PlotImageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * The data used to create many PlotImages.
+     */
+    data: PlotImageCreateManyInput | PlotImageCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PlotImage update
+   */
+  export type PlotImageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PlotImage.
+     */
+    data: XOR<PlotImageUpdateInput, PlotImageUncheckedUpdateInput>
+    /**
+     * Choose, which PlotImage to update.
+     */
+    where: PlotImageWhereUniqueInput
+  }
+
+  /**
+   * PlotImage updateMany
+   */
+  export type PlotImageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PlotImages.
+     */
+    data: XOR<PlotImageUpdateManyMutationInput, PlotImageUncheckedUpdateManyInput>
+    /**
+     * Filter which PlotImages to update
+     */
+    where?: PlotImageWhereInput
+    /**
+     * Limit how many PlotImages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlotImage updateManyAndReturn
+   */
+  export type PlotImageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * The data used to update PlotImages.
+     */
+    data: XOR<PlotImageUpdateManyMutationInput, PlotImageUncheckedUpdateManyInput>
+    /**
+     * Filter which PlotImages to update
+     */
+    where?: PlotImageWhereInput
+    /**
+     * Limit how many PlotImages to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PlotImage upsert
+   */
+  export type PlotImageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PlotImage to update in case it exists.
+     */
+    where: PlotImageWhereUniqueInput
+    /**
+     * In case the PlotImage found by the `where` argument doesn't exist, create a new PlotImage with this data.
+     */
+    create: XOR<PlotImageCreateInput, PlotImageUncheckedCreateInput>
+    /**
+     * In case the PlotImage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PlotImageUpdateInput, PlotImageUncheckedUpdateInput>
+  }
+
+  /**
+   * PlotImage delete
+   */
+  export type PlotImageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
+    /**
+     * Filter which PlotImage to delete.
+     */
+    where: PlotImageWhereUniqueInput
+  }
+
+  /**
+   * PlotImage deleteMany
+   */
+  export type PlotImageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlotImages to delete
+     */
+    where?: PlotImageWhereInput
+    /**
+     * Limit how many PlotImages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlotImage without action
+   */
+  export type PlotImageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlotImage
+     */
+    select?: PlotImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlotImage
+     */
+    omit?: PlotImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlotImageInclude<ExtArgs> | null
   }
 
 
@@ -3816,6 +5093,7 @@ export namespace Prisma {
     saleDeedNumber: string | null
     saleDeedDate: Date | null
     registrationOffice: string | null
+    registeredAtSro: string | null
     saleCount: number | null
   }
 
@@ -3825,6 +5103,7 @@ export namespace Prisma {
     saleDeedNumber: string | null
     saleDeedDate: Date | null
     registrationOffice: string | null
+    registeredAtSro: string | null
     saleCount: number | null
   }
 
@@ -3834,6 +5113,7 @@ export namespace Prisma {
     saleDeedNumber: number
     saleDeedDate: number
     registrationOffice: number
+    registeredAtSro: number
     saleCount: number
     _all: number
   }
@@ -3853,6 +5133,7 @@ export namespace Prisma {
     saleDeedNumber?: true
     saleDeedDate?: true
     registrationOffice?: true
+    registeredAtSro?: true
     saleCount?: true
   }
 
@@ -3862,6 +5143,7 @@ export namespace Prisma {
     saleDeedNumber?: true
     saleDeedDate?: true
     registrationOffice?: true
+    registeredAtSro?: true
     saleCount?: true
   }
 
@@ -3871,6 +5153,7 @@ export namespace Prisma {
     saleDeedNumber?: true
     saleDeedDate?: true
     registrationOffice?: true
+    registeredAtSro?: true
     saleCount?: true
     _all?: true
   }
@@ -3967,6 +5250,7 @@ export namespace Prisma {
     saleDeedNumber: string | null
     saleDeedDate: Date | null
     registrationOffice: string | null
+    registeredAtSro: string | null
     saleCount: number | null
     _count: SaleInfoCountAggregateOutputType | null
     _avg: SaleInfoAvgAggregateOutputType | null
@@ -3995,6 +5279,7 @@ export namespace Prisma {
     saleDeedNumber?: boolean
     saleDeedDate?: boolean
     registrationOffice?: boolean
+    registeredAtSro?: boolean
     saleCount?: boolean
     plot?: boolean | PlotDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["saleInfo"]>
@@ -4005,6 +5290,7 @@ export namespace Prisma {
     saleDeedNumber?: boolean
     saleDeedDate?: boolean
     registrationOffice?: boolean
+    registeredAtSro?: boolean
     saleCount?: boolean
     plot?: boolean | PlotDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["saleInfo"]>
@@ -4015,6 +5301,7 @@ export namespace Prisma {
     saleDeedNumber?: boolean
     saleDeedDate?: boolean
     registrationOffice?: boolean
+    registeredAtSro?: boolean
     saleCount?: boolean
     plot?: boolean | PlotDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["saleInfo"]>
@@ -4025,10 +5312,11 @@ export namespace Prisma {
     saleDeedNumber?: boolean
     saleDeedDate?: boolean
     registrationOffice?: boolean
+    registeredAtSro?: boolean
     saleCount?: boolean
   }
 
-  export type SaleInfoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "plotId" | "saleDeedNumber" | "saleDeedDate" | "registrationOffice" | "saleCount", ExtArgs["result"]["saleInfo"]>
+  export type SaleInfoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "plotId" | "saleDeedNumber" | "saleDeedDate" | "registrationOffice" | "registeredAtSro" | "saleCount", ExtArgs["result"]["saleInfo"]>
   export type SaleInfoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     plot?: boolean | PlotDefaultArgs<ExtArgs>
   }
@@ -4050,6 +5338,7 @@ export namespace Prisma {
       saleDeedNumber: string | null
       saleDeedDate: Date | null
       registrationOffice: string | null
+      registeredAtSro: string | null
       saleCount: number | null
     }, ExtArgs["result"]["saleInfo"]>
     composites: {}
@@ -4480,6 +5769,7 @@ export namespace Prisma {
     readonly saleDeedNumber: FieldRef<"SaleInfo", 'String'>
     readonly saleDeedDate: FieldRef<"SaleInfo", 'DateTime'>
     readonly registrationOffice: FieldRef<"SaleInfo", 'String'>
+    readonly registeredAtSro: FieldRef<"SaleInfo", 'String'>
     readonly saleCount: FieldRef<"SaleInfo", 'Int'>
   }
     
@@ -8305,12 +9595,27 @@ export namespace Prisma {
     plotStatus: 'plotStatus',
     lrsStatus: 'lrsStatus',
     fencingStatus: 'fencingStatus',
+    digitalSurvey: 'digitalSurvey',
+    description: 'description',
     remarks: 'remarks',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
   export type PlotScalarFieldEnum = (typeof PlotScalarFieldEnum)[keyof typeof PlotScalarFieldEnum]
+
+
+  export const PlotImageScalarFieldEnum: {
+    id: 'id',
+    plotId: 'plotId',
+    fileName: 'fileName',
+    mimeType: 'mimeType',
+    data: 'data',
+    fileSize: 'fileSize',
+    createdAt: 'createdAt'
+  };
+
+  export type PlotImageScalarFieldEnum = (typeof PlotImageScalarFieldEnum)[keyof typeof PlotImageScalarFieldEnum]
 
 
   export const OwnerScalarFieldEnum: {
@@ -8333,6 +9638,7 @@ export namespace Prisma {
     saleDeedNumber: 'saleDeedNumber',
     saleDeedDate: 'saleDeedDate',
     registrationOffice: 'registrationOffice',
+    registeredAtSro: 'registeredAtSro',
     saleCount: 'saleCount'
   };
 
@@ -8455,6 +9761,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Bytes'
+   */
+  export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+  /**
+   * Reference to a field of type 'Bytes[]'
+   */
+  export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -8554,12 +9874,15 @@ export namespace Prisma {
     plotStatus?: StringNullableFilter<"Plot"> | string | null
     lrsStatus?: StringNullableFilter<"Plot"> | string | null
     fencingStatus?: StringNullableFilter<"Plot"> | string | null
+    digitalSurvey?: StringNullableFilter<"Plot"> | string | null
+    description?: StringNullableFilter<"Plot"> | string | null
     remarks?: StringNullableFilter<"Plot"> | string | null
     createdAt?: DateTimeFilter<"Plot"> | Date | string
     updatedAt?: DateTimeFilter<"Plot"> | Date | string
     owner?: XOR<OwnerNullableScalarRelationFilter, OwnerWhereInput> | null
     saleInfo?: XOR<SaleInfoNullableScalarRelationFilter, SaleInfoWhereInput> | null
     payments?: PaymentListRelationFilter
+    images?: PlotImageListRelationFilter
     auditLogs?: AuditLogListRelationFilter
   }
 
@@ -8573,12 +9896,15 @@ export namespace Prisma {
     plotStatus?: SortOrderInput | SortOrder
     lrsStatus?: SortOrderInput | SortOrder
     fencingStatus?: SortOrderInput | SortOrder
+    digitalSurvey?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
     remarks?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     owner?: OwnerOrderByWithRelationInput
     saleInfo?: SaleInfoOrderByWithRelationInput
     payments?: PaymentOrderByRelationAggregateInput
+    images?: PlotImageOrderByRelationAggregateInput
     auditLogs?: AuditLogOrderByRelationAggregateInput
   }
 
@@ -8595,12 +9921,15 @@ export namespace Prisma {
     plotStatus?: StringNullableFilter<"Plot"> | string | null
     lrsStatus?: StringNullableFilter<"Plot"> | string | null
     fencingStatus?: StringNullableFilter<"Plot"> | string | null
+    digitalSurvey?: StringNullableFilter<"Plot"> | string | null
+    description?: StringNullableFilter<"Plot"> | string | null
     remarks?: StringNullableFilter<"Plot"> | string | null
     createdAt?: DateTimeFilter<"Plot"> | Date | string
     updatedAt?: DateTimeFilter<"Plot"> | Date | string
     owner?: XOR<OwnerNullableScalarRelationFilter, OwnerWhereInput> | null
     saleInfo?: XOR<SaleInfoNullableScalarRelationFilter, SaleInfoWhereInput> | null
     payments?: PaymentListRelationFilter
+    images?: PlotImageListRelationFilter
     auditLogs?: AuditLogListRelationFilter
   }, "id" | "serialNumber">
 
@@ -8614,6 +9943,8 @@ export namespace Prisma {
     plotStatus?: SortOrderInput | SortOrder
     lrsStatus?: SortOrderInput | SortOrder
     fencingStatus?: SortOrderInput | SortOrder
+    digitalSurvey?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
     remarks?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -8635,9 +9966,78 @@ export namespace Prisma {
     plotStatus?: StringNullableWithAggregatesFilter<"Plot"> | string | null
     lrsStatus?: StringNullableWithAggregatesFilter<"Plot"> | string | null
     fencingStatus?: StringNullableWithAggregatesFilter<"Plot"> | string | null
+    digitalSurvey?: StringNullableWithAggregatesFilter<"Plot"> | string | null
+    description?: StringNullableWithAggregatesFilter<"Plot"> | string | null
     remarks?: StringNullableWithAggregatesFilter<"Plot"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Plot"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Plot"> | Date | string
+  }
+
+  export type PlotImageWhereInput = {
+    AND?: PlotImageWhereInput | PlotImageWhereInput[]
+    OR?: PlotImageWhereInput[]
+    NOT?: PlotImageWhereInput | PlotImageWhereInput[]
+    id?: StringFilter<"PlotImage"> | string
+    plotId?: StringFilter<"PlotImage"> | string
+    fileName?: StringFilter<"PlotImage"> | string
+    mimeType?: StringFilter<"PlotImage"> | string
+    data?: BytesFilter<"PlotImage"> | Bytes
+    fileSize?: IntFilter<"PlotImage"> | number
+    createdAt?: DateTimeFilter<"PlotImage"> | Date | string
+    plot?: XOR<PlotScalarRelationFilter, PlotWhereInput>
+  }
+
+  export type PlotImageOrderByWithRelationInput = {
+    id?: SortOrder
+    plotId?: SortOrder
+    fileName?: SortOrder
+    mimeType?: SortOrder
+    data?: SortOrder
+    fileSize?: SortOrder
+    createdAt?: SortOrder
+    plot?: PlotOrderByWithRelationInput
+  }
+
+  export type PlotImageWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PlotImageWhereInput | PlotImageWhereInput[]
+    OR?: PlotImageWhereInput[]
+    NOT?: PlotImageWhereInput | PlotImageWhereInput[]
+    plotId?: StringFilter<"PlotImage"> | string
+    fileName?: StringFilter<"PlotImage"> | string
+    mimeType?: StringFilter<"PlotImage"> | string
+    data?: BytesFilter<"PlotImage"> | Bytes
+    fileSize?: IntFilter<"PlotImage"> | number
+    createdAt?: DateTimeFilter<"PlotImage"> | Date | string
+    plot?: XOR<PlotScalarRelationFilter, PlotWhereInput>
+  }, "id">
+
+  export type PlotImageOrderByWithAggregationInput = {
+    id?: SortOrder
+    plotId?: SortOrder
+    fileName?: SortOrder
+    mimeType?: SortOrder
+    data?: SortOrder
+    fileSize?: SortOrder
+    createdAt?: SortOrder
+    _count?: PlotImageCountOrderByAggregateInput
+    _avg?: PlotImageAvgOrderByAggregateInput
+    _max?: PlotImageMaxOrderByAggregateInput
+    _min?: PlotImageMinOrderByAggregateInput
+    _sum?: PlotImageSumOrderByAggregateInput
+  }
+
+  export type PlotImageScalarWhereWithAggregatesInput = {
+    AND?: PlotImageScalarWhereWithAggregatesInput | PlotImageScalarWhereWithAggregatesInput[]
+    OR?: PlotImageScalarWhereWithAggregatesInput[]
+    NOT?: PlotImageScalarWhereWithAggregatesInput | PlotImageScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PlotImage"> | string
+    plotId?: StringWithAggregatesFilter<"PlotImage"> | string
+    fileName?: StringWithAggregatesFilter<"PlotImage"> | string
+    mimeType?: StringWithAggregatesFilter<"PlotImage"> | string
+    data?: BytesWithAggregatesFilter<"PlotImage"> | Bytes
+    fileSize?: IntWithAggregatesFilter<"PlotImage"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"PlotImage"> | Date | string
   }
 
   export type OwnerWhereInput = {
@@ -8719,6 +10119,7 @@ export namespace Prisma {
     saleDeedNumber?: StringNullableFilter<"SaleInfo"> | string | null
     saleDeedDate?: DateTimeNullableFilter<"SaleInfo"> | Date | string | null
     registrationOffice?: StringNullableFilter<"SaleInfo"> | string | null
+    registeredAtSro?: StringNullableFilter<"SaleInfo"> | string | null
     saleCount?: IntNullableFilter<"SaleInfo"> | number | null
     plot?: XOR<PlotScalarRelationFilter, PlotWhereInput>
   }
@@ -8729,6 +10130,7 @@ export namespace Prisma {
     saleDeedNumber?: SortOrderInput | SortOrder
     saleDeedDate?: SortOrderInput | SortOrder
     registrationOffice?: SortOrderInput | SortOrder
+    registeredAtSro?: SortOrderInput | SortOrder
     saleCount?: SortOrderInput | SortOrder
     plot?: PlotOrderByWithRelationInput
   }
@@ -8742,6 +10144,7 @@ export namespace Prisma {
     saleDeedNumber?: StringNullableFilter<"SaleInfo"> | string | null
     saleDeedDate?: DateTimeNullableFilter<"SaleInfo"> | Date | string | null
     registrationOffice?: StringNullableFilter<"SaleInfo"> | string | null
+    registeredAtSro?: StringNullableFilter<"SaleInfo"> | string | null
     saleCount?: IntNullableFilter<"SaleInfo"> | number | null
     plot?: XOR<PlotScalarRelationFilter, PlotWhereInput>
   }, "id" | "plotId">
@@ -8752,6 +10155,7 @@ export namespace Prisma {
     saleDeedNumber?: SortOrderInput | SortOrder
     saleDeedDate?: SortOrderInput | SortOrder
     registrationOffice?: SortOrderInput | SortOrder
+    registeredAtSro?: SortOrderInput | SortOrder
     saleCount?: SortOrderInput | SortOrder
     _count?: SaleInfoCountOrderByAggregateInput
     _avg?: SaleInfoAvgOrderByAggregateInput
@@ -8769,6 +10173,7 @@ export namespace Prisma {
     saleDeedNumber?: StringNullableWithAggregatesFilter<"SaleInfo"> | string | null
     saleDeedDate?: DateTimeNullableWithAggregatesFilter<"SaleInfo"> | Date | string | null
     registrationOffice?: StringNullableWithAggregatesFilter<"SaleInfo"> | string | null
+    registeredAtSro?: StringNullableWithAggregatesFilter<"SaleInfo"> | string | null
     saleCount?: IntNullableWithAggregatesFilter<"SaleInfo"> | number | null
   }
 
@@ -8992,12 +10397,15 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     owner?: OwnerCreateNestedOneWithoutPlotInput
     saleInfo?: SaleInfoCreateNestedOneWithoutPlotInput
     payments?: PaymentCreateNestedManyWithoutPlotInput
+    images?: PlotImageCreateNestedManyWithoutPlotInput
     auditLogs?: AuditLogCreateNestedManyWithoutPlotInput
   }
 
@@ -9011,12 +10419,15 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     owner?: OwnerUncheckedCreateNestedOneWithoutPlotInput
     saleInfo?: SaleInfoUncheckedCreateNestedOneWithoutPlotInput
     payments?: PaymentUncheckedCreateNestedManyWithoutPlotInput
+    images?: PlotImageUncheckedCreateNestedManyWithoutPlotInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutPlotInput
   }
 
@@ -9030,12 +10441,15 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: OwnerUpdateOneWithoutPlotNestedInput
     saleInfo?: SaleInfoUpdateOneWithoutPlotNestedInput
     payments?: PaymentUpdateManyWithoutPlotNestedInput
+    images?: PlotImageUpdateManyWithoutPlotNestedInput
     auditLogs?: AuditLogUpdateManyWithoutPlotNestedInput
   }
 
@@ -9049,12 +10463,15 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: OwnerUncheckedUpdateOneWithoutPlotNestedInput
     saleInfo?: SaleInfoUncheckedUpdateOneWithoutPlotNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutPlotNestedInput
+    images?: PlotImageUncheckedUpdateManyWithoutPlotNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutPlotNestedInput
   }
 
@@ -9068,6 +10485,8 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9083,6 +10502,8 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9098,9 +10519,80 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlotImageCreateInput = {
+    id?: string
+    fileName: string
+    mimeType: string
+    data: Bytes
+    fileSize: number
+    createdAt?: Date | string
+    plot: PlotCreateNestedOneWithoutImagesInput
+  }
+
+  export type PlotImageUncheckedCreateInput = {
+    id?: string
+    plotId: string
+    fileName: string
+    mimeType: string
+    data: Bytes
+    fileSize: number
+    createdAt?: Date | string
+  }
+
+  export type PlotImageUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    fileSize?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    plot?: PlotUpdateOneRequiredWithoutImagesNestedInput
+  }
+
+  export type PlotImageUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    plotId?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    fileSize?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlotImageCreateManyInput = {
+    id?: string
+    plotId: string
+    fileName: string
+    mimeType: string
+    data: Bytes
+    fileSize: number
+    createdAt?: Date | string
+  }
+
+  export type PlotImageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    fileSize?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlotImageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    plotId?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    fileSize?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OwnerCreateInput = {
@@ -9184,6 +10676,7 @@ export namespace Prisma {
     saleDeedNumber?: string | null
     saleDeedDate?: Date | string | null
     registrationOffice?: string | null
+    registeredAtSro?: string | null
     saleCount?: number | null
     plot: PlotCreateNestedOneWithoutSaleInfoInput
   }
@@ -9194,6 +10687,7 @@ export namespace Prisma {
     saleDeedNumber?: string | null
     saleDeedDate?: Date | string | null
     registrationOffice?: string | null
+    registeredAtSro?: string | null
     saleCount?: number | null
   }
 
@@ -9202,6 +10696,7 @@ export namespace Prisma {
     saleDeedNumber?: NullableStringFieldUpdateOperationsInput | string | null
     saleDeedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     registrationOffice?: NullableStringFieldUpdateOperationsInput | string | null
+    registeredAtSro?: NullableStringFieldUpdateOperationsInput | string | null
     saleCount?: NullableIntFieldUpdateOperationsInput | number | null
     plot?: PlotUpdateOneRequiredWithoutSaleInfoNestedInput
   }
@@ -9212,6 +10707,7 @@ export namespace Prisma {
     saleDeedNumber?: NullableStringFieldUpdateOperationsInput | string | null
     saleDeedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     registrationOffice?: NullableStringFieldUpdateOperationsInput | string | null
+    registeredAtSro?: NullableStringFieldUpdateOperationsInput | string | null
     saleCount?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
@@ -9221,6 +10717,7 @@ export namespace Prisma {
     saleDeedNumber?: string | null
     saleDeedDate?: Date | string | null
     registrationOffice?: string | null
+    registeredAtSro?: string | null
     saleCount?: number | null
   }
 
@@ -9229,6 +10726,7 @@ export namespace Prisma {
     saleDeedNumber?: NullableStringFieldUpdateOperationsInput | string | null
     saleDeedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     registrationOffice?: NullableStringFieldUpdateOperationsInput | string | null
+    registeredAtSro?: NullableStringFieldUpdateOperationsInput | string | null
     saleCount?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
@@ -9238,6 +10736,7 @@ export namespace Prisma {
     saleDeedNumber?: NullableStringFieldUpdateOperationsInput | string | null
     saleDeedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     registrationOffice?: NullableStringFieldUpdateOperationsInput | string | null
+    registeredAtSro?: NullableStringFieldUpdateOperationsInput | string | null
     saleCount?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
@@ -9523,6 +11022,12 @@ export namespace Prisma {
     none?: PaymentWhereInput
   }
 
+  export type PlotImageListRelationFilter = {
+    every?: PlotImageWhereInput
+    some?: PlotImageWhereInput
+    none?: PlotImageWhereInput
+  }
+
   export type AuditLogListRelationFilter = {
     every?: AuditLogWhereInput
     some?: AuditLogWhereInput
@@ -9535,6 +11040,10 @@ export namespace Prisma {
   }
 
   export type PaymentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PlotImageOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -9552,6 +11061,8 @@ export namespace Prisma {
     plotStatus?: SortOrder
     lrsStatus?: SortOrder
     fencingStatus?: SortOrder
+    digitalSurvey?: SortOrder
+    description?: SortOrder
     remarks?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -9567,6 +11078,8 @@ export namespace Prisma {
     plotStatus?: SortOrder
     lrsStatus?: SortOrder
     fencingStatus?: SortOrder
+    digitalSurvey?: SortOrder
+    description?: SortOrder
     remarks?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -9582,6 +11095,8 @@ export namespace Prisma {
     plotStatus?: SortOrder
     lrsStatus?: SortOrder
     fencingStatus?: SortOrder
+    digitalSurvey?: SortOrder
+    description?: SortOrder
     remarks?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -9637,9 +11152,91 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type BytesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesFilter<$PrismaModel> | Bytes
+  }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type PlotScalarRelationFilter = {
     is?: PlotWhereInput
     isNot?: PlotWhereInput
+  }
+
+  export type PlotImageCountOrderByAggregateInput = {
+    id?: SortOrder
+    plotId?: SortOrder
+    fileName?: SortOrder
+    mimeType?: SortOrder
+    data?: SortOrder
+    fileSize?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlotImageAvgOrderByAggregateInput = {
+    fileSize?: SortOrder
+  }
+
+  export type PlotImageMaxOrderByAggregateInput = {
+    id?: SortOrder
+    plotId?: SortOrder
+    fileName?: SortOrder
+    mimeType?: SortOrder
+    data?: SortOrder
+    fileSize?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlotImageMinOrderByAggregateInput = {
+    id?: SortOrder
+    plotId?: SortOrder
+    fileName?: SortOrder
+    mimeType?: SortOrder
+    data?: SortOrder
+    fileSize?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlotImageSumOrderByAggregateInput = {
+    fileSize?: SortOrder
+  }
+
+  export type BytesWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesWithAggregatesFilter<$PrismaModel> | Bytes
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBytesFilter<$PrismaModel>
+    _max?: NestedBytesFilter<$PrismaModel>
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type OwnerCountOrderByAggregateInput = {
@@ -9703,6 +11300,7 @@ export namespace Prisma {
     saleDeedNumber?: SortOrder
     saleDeedDate?: SortOrder
     registrationOffice?: SortOrder
+    registeredAtSro?: SortOrder
     saleCount?: SortOrder
   }
 
@@ -9716,6 +11314,7 @@ export namespace Prisma {
     saleDeedNumber?: SortOrder
     saleDeedDate?: SortOrder
     registrationOffice?: SortOrder
+    registeredAtSro?: SortOrder
     saleCount?: SortOrder
   }
 
@@ -9725,6 +11324,7 @@ export namespace Prisma {
     saleDeedNumber?: SortOrder
     saleDeedDate?: SortOrder
     registrationOffice?: SortOrder
+    registeredAtSro?: SortOrder
     saleCount?: SortOrder
   }
 
@@ -10003,6 +11603,13 @@ export namespace Prisma {
     connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
   }
 
+  export type PlotImageCreateNestedManyWithoutPlotInput = {
+    create?: XOR<PlotImageCreateWithoutPlotInput, PlotImageUncheckedCreateWithoutPlotInput> | PlotImageCreateWithoutPlotInput[] | PlotImageUncheckedCreateWithoutPlotInput[]
+    connectOrCreate?: PlotImageCreateOrConnectWithoutPlotInput | PlotImageCreateOrConnectWithoutPlotInput[]
+    createMany?: PlotImageCreateManyPlotInputEnvelope
+    connect?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
+  }
+
   export type AuditLogCreateNestedManyWithoutPlotInput = {
     create?: XOR<AuditLogCreateWithoutPlotInput, AuditLogUncheckedCreateWithoutPlotInput> | AuditLogCreateWithoutPlotInput[] | AuditLogUncheckedCreateWithoutPlotInput[]
     connectOrCreate?: AuditLogCreateOrConnectWithoutPlotInput | AuditLogCreateOrConnectWithoutPlotInput[]
@@ -10027,6 +11634,13 @@ export namespace Prisma {
     connectOrCreate?: PaymentCreateOrConnectWithoutPlotInput | PaymentCreateOrConnectWithoutPlotInput[]
     createMany?: PaymentCreateManyPlotInputEnvelope
     connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+  }
+
+  export type PlotImageUncheckedCreateNestedManyWithoutPlotInput = {
+    create?: XOR<PlotImageCreateWithoutPlotInput, PlotImageUncheckedCreateWithoutPlotInput> | PlotImageCreateWithoutPlotInput[] | PlotImageUncheckedCreateWithoutPlotInput[]
+    connectOrCreate?: PlotImageCreateOrConnectWithoutPlotInput | PlotImageCreateOrConnectWithoutPlotInput[]
+    createMany?: PlotImageCreateManyPlotInputEnvelope
+    connect?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
   }
 
   export type AuditLogUncheckedCreateNestedManyWithoutPlotInput = {
@@ -10082,6 +11696,20 @@ export namespace Prisma {
     deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
   }
 
+  export type PlotImageUpdateManyWithoutPlotNestedInput = {
+    create?: XOR<PlotImageCreateWithoutPlotInput, PlotImageUncheckedCreateWithoutPlotInput> | PlotImageCreateWithoutPlotInput[] | PlotImageUncheckedCreateWithoutPlotInput[]
+    connectOrCreate?: PlotImageCreateOrConnectWithoutPlotInput | PlotImageCreateOrConnectWithoutPlotInput[]
+    upsert?: PlotImageUpsertWithWhereUniqueWithoutPlotInput | PlotImageUpsertWithWhereUniqueWithoutPlotInput[]
+    createMany?: PlotImageCreateManyPlotInputEnvelope
+    set?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
+    disconnect?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
+    delete?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
+    connect?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
+    update?: PlotImageUpdateWithWhereUniqueWithoutPlotInput | PlotImageUpdateWithWhereUniqueWithoutPlotInput[]
+    updateMany?: PlotImageUpdateManyWithWhereWithoutPlotInput | PlotImageUpdateManyWithWhereWithoutPlotInput[]
+    deleteMany?: PlotImageScalarWhereInput | PlotImageScalarWhereInput[]
+  }
+
   export type AuditLogUpdateManyWithoutPlotNestedInput = {
     create?: XOR<AuditLogCreateWithoutPlotInput, AuditLogUncheckedCreateWithoutPlotInput> | AuditLogCreateWithoutPlotInput[] | AuditLogUncheckedCreateWithoutPlotInput[]
     connectOrCreate?: AuditLogCreateOrConnectWithoutPlotInput | AuditLogCreateOrConnectWithoutPlotInput[]
@@ -10130,6 +11758,20 @@ export namespace Prisma {
     deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
   }
 
+  export type PlotImageUncheckedUpdateManyWithoutPlotNestedInput = {
+    create?: XOR<PlotImageCreateWithoutPlotInput, PlotImageUncheckedCreateWithoutPlotInput> | PlotImageCreateWithoutPlotInput[] | PlotImageUncheckedCreateWithoutPlotInput[]
+    connectOrCreate?: PlotImageCreateOrConnectWithoutPlotInput | PlotImageCreateOrConnectWithoutPlotInput[]
+    upsert?: PlotImageUpsertWithWhereUniqueWithoutPlotInput | PlotImageUpsertWithWhereUniqueWithoutPlotInput[]
+    createMany?: PlotImageCreateManyPlotInputEnvelope
+    set?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
+    disconnect?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
+    delete?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
+    connect?: PlotImageWhereUniqueInput | PlotImageWhereUniqueInput[]
+    update?: PlotImageUpdateWithWhereUniqueWithoutPlotInput | PlotImageUpdateWithWhereUniqueWithoutPlotInput[]
+    updateMany?: PlotImageUpdateManyWithWhereWithoutPlotInput | PlotImageUpdateManyWithWhereWithoutPlotInput[]
+    deleteMany?: PlotImageScalarWhereInput | PlotImageScalarWhereInput[]
+  }
+
   export type AuditLogUncheckedUpdateManyWithoutPlotNestedInput = {
     create?: XOR<AuditLogCreateWithoutPlotInput, AuditLogUncheckedCreateWithoutPlotInput> | AuditLogCreateWithoutPlotInput[] | AuditLogUncheckedCreateWithoutPlotInput[]
     connectOrCreate?: AuditLogCreateOrConnectWithoutPlotInput | AuditLogCreateOrConnectWithoutPlotInput[]
@@ -10142,6 +11784,32 @@ export namespace Prisma {
     update?: AuditLogUpdateWithWhereUniqueWithoutPlotInput | AuditLogUpdateWithWhereUniqueWithoutPlotInput[]
     updateMany?: AuditLogUpdateManyWithWhereWithoutPlotInput | AuditLogUpdateManyWithWhereWithoutPlotInput[]
     deleteMany?: AuditLogScalarWhereInput | AuditLogScalarWhereInput[]
+  }
+
+  export type PlotCreateNestedOneWithoutImagesInput = {
+    create?: XOR<PlotCreateWithoutImagesInput, PlotUncheckedCreateWithoutImagesInput>
+    connectOrCreate?: PlotCreateOrConnectWithoutImagesInput
+    connect?: PlotWhereUniqueInput
+  }
+
+  export type BytesFieldUpdateOperationsInput = {
+    set?: Bytes
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type PlotUpdateOneRequiredWithoutImagesNestedInput = {
+    create?: XOR<PlotCreateWithoutImagesInput, PlotUncheckedCreateWithoutImagesInput>
+    connectOrCreate?: PlotCreateOrConnectWithoutImagesInput
+    upsert?: PlotUpsertWithoutImagesInput
+    connect?: PlotWhereUniqueInput
+    update?: XOR<XOR<PlotUpdateToOneWithWhereWithoutImagesInput, PlotUpdateWithoutImagesInput>, PlotUncheckedUpdateWithoutImagesInput>
   }
 
   export type PlotCreateNestedOneWithoutOwnerInput = {
@@ -10397,6 +12065,50 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type NestedBytesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesFilter<$PrismaModel> | Bytes
+  }
+
+  export type NestedBytesWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesWithAggregatesFilter<$PrismaModel> | Bytes
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBytesFilter<$PrismaModel>
+    _max?: NestedBytesFilter<$PrismaModel>
+  }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -10563,6 +12275,7 @@ export namespace Prisma {
     saleDeedNumber?: string | null
     saleDeedDate?: Date | string | null
     registrationOffice?: string | null
+    registeredAtSro?: string | null
     saleCount?: number | null
   }
 
@@ -10571,6 +12284,7 @@ export namespace Prisma {
     saleDeedNumber?: string | null
     saleDeedDate?: Date | string | null
     registrationOffice?: string | null
+    registeredAtSro?: string | null
     saleCount?: number | null
   }
 
@@ -10608,6 +12322,34 @@ export namespace Prisma {
 
   export type PaymentCreateManyPlotInputEnvelope = {
     data: PaymentCreateManyPlotInput | PaymentCreateManyPlotInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PlotImageCreateWithoutPlotInput = {
+    id?: string
+    fileName: string
+    mimeType: string
+    data: Bytes
+    fileSize: number
+    createdAt?: Date | string
+  }
+
+  export type PlotImageUncheckedCreateWithoutPlotInput = {
+    id?: string
+    fileName: string
+    mimeType: string
+    data: Bytes
+    fileSize: number
+    createdAt?: Date | string
+  }
+
+  export type PlotImageCreateOrConnectWithoutPlotInput = {
+    where: PlotImageWhereUniqueInput
+    create: XOR<PlotImageCreateWithoutPlotInput, PlotImageUncheckedCreateWithoutPlotInput>
+  }
+
+  export type PlotImageCreateManyPlotInputEnvelope = {
+    data: PlotImageCreateManyPlotInput | PlotImageCreateManyPlotInput[]
     skipDuplicates?: boolean
   }
 
@@ -10686,6 +12428,7 @@ export namespace Prisma {
     saleDeedNumber?: NullableStringFieldUpdateOperationsInput | string | null
     saleDeedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     registrationOffice?: NullableStringFieldUpdateOperationsInput | string | null
+    registeredAtSro?: NullableStringFieldUpdateOperationsInput | string | null
     saleCount?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
@@ -10694,6 +12437,7 @@ export namespace Prisma {
     saleDeedNumber?: NullableStringFieldUpdateOperationsInput | string | null
     saleDeedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     registrationOffice?: NullableStringFieldUpdateOperationsInput | string | null
+    registeredAtSro?: NullableStringFieldUpdateOperationsInput | string | null
     saleCount?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
@@ -10728,6 +12472,35 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Payment"> | Date | string
   }
 
+  export type PlotImageUpsertWithWhereUniqueWithoutPlotInput = {
+    where: PlotImageWhereUniqueInput
+    update: XOR<PlotImageUpdateWithoutPlotInput, PlotImageUncheckedUpdateWithoutPlotInput>
+    create: XOR<PlotImageCreateWithoutPlotInput, PlotImageUncheckedCreateWithoutPlotInput>
+  }
+
+  export type PlotImageUpdateWithWhereUniqueWithoutPlotInput = {
+    where: PlotImageWhereUniqueInput
+    data: XOR<PlotImageUpdateWithoutPlotInput, PlotImageUncheckedUpdateWithoutPlotInput>
+  }
+
+  export type PlotImageUpdateManyWithWhereWithoutPlotInput = {
+    where: PlotImageScalarWhereInput
+    data: XOR<PlotImageUpdateManyMutationInput, PlotImageUncheckedUpdateManyWithoutPlotInput>
+  }
+
+  export type PlotImageScalarWhereInput = {
+    AND?: PlotImageScalarWhereInput | PlotImageScalarWhereInput[]
+    OR?: PlotImageScalarWhereInput[]
+    NOT?: PlotImageScalarWhereInput | PlotImageScalarWhereInput[]
+    id?: StringFilter<"PlotImage"> | string
+    plotId?: StringFilter<"PlotImage"> | string
+    fileName?: StringFilter<"PlotImage"> | string
+    mimeType?: StringFilter<"PlotImage"> | string
+    data?: BytesFilter<"PlotImage"> | Bytes
+    fileSize?: IntFilter<"PlotImage"> | number
+    createdAt?: DateTimeFilter<"PlotImage"> | Date | string
+  }
+
   export type AuditLogUpsertWithWhereUniqueWithoutPlotInput = {
     where: AuditLogWhereUniqueInput
     update: XOR<AuditLogUpdateWithoutPlotInput, AuditLogUncheckedUpdateWithoutPlotInput>
@@ -10757,6 +12530,106 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AuditLog"> | Date | string
   }
 
+  export type PlotCreateWithoutImagesInput = {
+    id?: string
+    serialNumber: string
+    plotNumber: string
+    plotArea?: string | null
+    surveyNumber?: string | null
+    venture?: string | null
+    plotStatus?: string | null
+    lrsStatus?: string | null
+    fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    owner?: OwnerCreateNestedOneWithoutPlotInput
+    saleInfo?: SaleInfoCreateNestedOneWithoutPlotInput
+    payments?: PaymentCreateNestedManyWithoutPlotInput
+    auditLogs?: AuditLogCreateNestedManyWithoutPlotInput
+  }
+
+  export type PlotUncheckedCreateWithoutImagesInput = {
+    id?: string
+    serialNumber: string
+    plotNumber: string
+    plotArea?: string | null
+    surveyNumber?: string | null
+    venture?: string | null
+    plotStatus?: string | null
+    lrsStatus?: string | null
+    fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    owner?: OwnerUncheckedCreateNestedOneWithoutPlotInput
+    saleInfo?: SaleInfoUncheckedCreateNestedOneWithoutPlotInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutPlotInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutPlotInput
+  }
+
+  export type PlotCreateOrConnectWithoutImagesInput = {
+    where: PlotWhereUniqueInput
+    create: XOR<PlotCreateWithoutImagesInput, PlotUncheckedCreateWithoutImagesInput>
+  }
+
+  export type PlotUpsertWithoutImagesInput = {
+    update: XOR<PlotUpdateWithoutImagesInput, PlotUncheckedUpdateWithoutImagesInput>
+    create: XOR<PlotCreateWithoutImagesInput, PlotUncheckedCreateWithoutImagesInput>
+    where?: PlotWhereInput
+  }
+
+  export type PlotUpdateToOneWithWhereWithoutImagesInput = {
+    where?: PlotWhereInput
+    data: XOR<PlotUpdateWithoutImagesInput, PlotUncheckedUpdateWithoutImagesInput>
+  }
+
+  export type PlotUpdateWithoutImagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serialNumber?: StringFieldUpdateOperationsInput | string
+    plotNumber?: StringFieldUpdateOperationsInput | string
+    plotArea?: NullableStringFieldUpdateOperationsInput | string | null
+    surveyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    venture?: NullableStringFieldUpdateOperationsInput | string | null
+    plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    owner?: OwnerUpdateOneWithoutPlotNestedInput
+    saleInfo?: SaleInfoUpdateOneWithoutPlotNestedInput
+    payments?: PaymentUpdateManyWithoutPlotNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutPlotNestedInput
+  }
+
+  export type PlotUncheckedUpdateWithoutImagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serialNumber?: StringFieldUpdateOperationsInput | string
+    plotNumber?: StringFieldUpdateOperationsInput | string
+    plotArea?: NullableStringFieldUpdateOperationsInput | string | null
+    surveyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    venture?: NullableStringFieldUpdateOperationsInput | string | null
+    plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    owner?: OwnerUncheckedUpdateOneWithoutPlotNestedInput
+    saleInfo?: SaleInfoUncheckedUpdateOneWithoutPlotNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutPlotNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutPlotNestedInput
+  }
+
   export type PlotCreateWithoutOwnerInput = {
     id?: string
     serialNumber: string
@@ -10767,11 +12640,14 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     saleInfo?: SaleInfoCreateNestedOneWithoutPlotInput
     payments?: PaymentCreateNestedManyWithoutPlotInput
+    images?: PlotImageCreateNestedManyWithoutPlotInput
     auditLogs?: AuditLogCreateNestedManyWithoutPlotInput
   }
 
@@ -10785,11 +12661,14 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     saleInfo?: SaleInfoUncheckedCreateNestedOneWithoutPlotInput
     payments?: PaymentUncheckedCreateNestedManyWithoutPlotInput
+    images?: PlotImageUncheckedCreateNestedManyWithoutPlotInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutPlotInput
   }
 
@@ -10819,11 +12698,14 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     saleInfo?: SaleInfoUpdateOneWithoutPlotNestedInput
     payments?: PaymentUpdateManyWithoutPlotNestedInput
+    images?: PlotImageUpdateManyWithoutPlotNestedInput
     auditLogs?: AuditLogUpdateManyWithoutPlotNestedInput
   }
 
@@ -10837,11 +12719,14 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     saleInfo?: SaleInfoUncheckedUpdateOneWithoutPlotNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutPlotNestedInput
+    images?: PlotImageUncheckedUpdateManyWithoutPlotNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutPlotNestedInput
   }
 
@@ -10855,11 +12740,14 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     owner?: OwnerCreateNestedOneWithoutPlotInput
     payments?: PaymentCreateNestedManyWithoutPlotInput
+    images?: PlotImageCreateNestedManyWithoutPlotInput
     auditLogs?: AuditLogCreateNestedManyWithoutPlotInput
   }
 
@@ -10873,11 +12761,14 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     owner?: OwnerUncheckedCreateNestedOneWithoutPlotInput
     payments?: PaymentUncheckedCreateNestedManyWithoutPlotInput
+    images?: PlotImageUncheckedCreateNestedManyWithoutPlotInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutPlotInput
   }
 
@@ -10907,11 +12798,14 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: OwnerUpdateOneWithoutPlotNestedInput
     payments?: PaymentUpdateManyWithoutPlotNestedInput
+    images?: PlotImageUpdateManyWithoutPlotNestedInput
     auditLogs?: AuditLogUpdateManyWithoutPlotNestedInput
   }
 
@@ -10925,11 +12819,14 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: OwnerUncheckedUpdateOneWithoutPlotNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutPlotNestedInput
+    images?: PlotImageUncheckedUpdateManyWithoutPlotNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutPlotNestedInput
   }
 
@@ -10943,11 +12840,14 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     owner?: OwnerCreateNestedOneWithoutPlotInput
     saleInfo?: SaleInfoCreateNestedOneWithoutPlotInput
+    images?: PlotImageCreateNestedManyWithoutPlotInput
     auditLogs?: AuditLogCreateNestedManyWithoutPlotInput
   }
 
@@ -10961,11 +12861,14 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     owner?: OwnerUncheckedCreateNestedOneWithoutPlotInput
     saleInfo?: SaleInfoUncheckedCreateNestedOneWithoutPlotInput
+    images?: PlotImageUncheckedCreateNestedManyWithoutPlotInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutPlotInput
   }
 
@@ -10995,11 +12898,14 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: OwnerUpdateOneWithoutPlotNestedInput
     saleInfo?: SaleInfoUpdateOneWithoutPlotNestedInput
+    images?: PlotImageUpdateManyWithoutPlotNestedInput
     auditLogs?: AuditLogUpdateManyWithoutPlotNestedInput
   }
 
@@ -11013,11 +12919,14 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: OwnerUncheckedUpdateOneWithoutPlotNestedInput
     saleInfo?: SaleInfoUncheckedUpdateOneWithoutPlotNestedInput
+    images?: PlotImageUncheckedUpdateManyWithoutPlotNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutPlotNestedInput
   }
 
@@ -11100,12 +13009,15 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     owner?: OwnerCreateNestedOneWithoutPlotInput
     saleInfo?: SaleInfoCreateNestedOneWithoutPlotInput
     payments?: PaymentCreateNestedManyWithoutPlotInput
+    images?: PlotImageCreateNestedManyWithoutPlotInput
   }
 
   export type PlotUncheckedCreateWithoutAuditLogsInput = {
@@ -11118,12 +13030,15 @@ export namespace Prisma {
     plotStatus?: string | null
     lrsStatus?: string | null
     fencingStatus?: string | null
+    digitalSurvey?: string | null
+    description?: string | null
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     owner?: OwnerUncheckedCreateNestedOneWithoutPlotInput
     saleInfo?: SaleInfoUncheckedCreateNestedOneWithoutPlotInput
     payments?: PaymentUncheckedCreateNestedManyWithoutPlotInput
+    images?: PlotImageUncheckedCreateNestedManyWithoutPlotInput
   }
 
   export type PlotCreateOrConnectWithoutAuditLogsInput = {
@@ -11183,12 +13098,15 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: OwnerUpdateOneWithoutPlotNestedInput
     saleInfo?: SaleInfoUpdateOneWithoutPlotNestedInput
     payments?: PaymentUpdateManyWithoutPlotNestedInput
+    images?: PlotImageUpdateManyWithoutPlotNestedInput
   }
 
   export type PlotUncheckedUpdateWithoutAuditLogsInput = {
@@ -11201,12 +13119,15 @@ export namespace Prisma {
     plotStatus?: NullableStringFieldUpdateOperationsInput | string | null
     lrsStatus?: NullableStringFieldUpdateOperationsInput | string | null
     fencingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    digitalSurvey?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: OwnerUncheckedUpdateOneWithoutPlotNestedInput
     saleInfo?: SaleInfoUncheckedUpdateOneWithoutPlotNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutPlotNestedInput
+    images?: PlotImageUncheckedUpdateManyWithoutPlotNestedInput
   }
 
   export type PaymentCreateManyPlotInput = {
@@ -11217,6 +13138,15 @@ export namespace Prisma {
     amount?: Decimal | DecimalJsLike | number | string | null
     bank?: string | null
     receiptDate?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PlotImageCreateManyPlotInput = {
+    id?: string
+    fileName: string
+    mimeType: string
+    data: Bytes
+    fileSize: number
     createdAt?: Date | string
   }
 
@@ -11259,6 +13189,33 @@ export namespace Prisma {
     amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     bank?: NullableStringFieldUpdateOperationsInput | string | null
     receiptDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlotImageUpdateWithoutPlotInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    fileSize?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlotImageUncheckedUpdateWithoutPlotInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    fileSize?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlotImageUncheckedUpdateManyWithoutPlotInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    fileSize?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

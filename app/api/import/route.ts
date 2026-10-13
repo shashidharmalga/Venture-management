@@ -1,16 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, extractPlotNumber } from '@/lib/utils';
 import * as XLSX from 'xlsx';
-import {
-  plots,
-  findPlotBySerialNumber,
-  insertPlot,
-  newId,
-  type Plot,
-  type Owner,
-  type SaleInfo,
-  type Payment,
-} from '@/lib/staticData';
+import { prisma } from '@/lib/prisma';
+import { createAuditLog } from '@/lib/audit';
 
 interface ExcelRow {
   'Serial number'?: string;
@@ -54,7 +46,12 @@ function parseMembershipOrSurvey(val: string | undefined): {
   reference: string | null;
   bank: string | null;
 } {
-  const result = { date: null as Date | null, amount: null as number | null, reference: null as string | null, bank: null as string | null };
+  const result = {
+    date: null as Date | null,
+    amount: null as number | null,
+    reference: null as string | null,
+    bank: null as string | null,
+  };
   if (!val) return result;
 
   const dateMatch = val.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
@@ -128,7 +125,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Actual import into static store
+    // Actual import into Neon PostgreSQL
     let imported = 0;
     let skipped = 0;
     const importErrors: { row: number; serial: string; error: string }[] = [];
@@ -139,98 +136,99 @@ export async function POST(request: NextRequest) {
       const serialNumber = String(row['Serial number'] || '').trim();
 
       try {
-        if (findPlotBySerialNumber(serialNumber)) {
+        const existing = await prisma.plot.findUnique({
+          where: { serialNumber },
+          select: { id: true },
+        });
+
+        if (existing) {
           skipped++;
           continue;
         }
 
-        const plotId = newId('plot');
-        const now = new Date();
         const plotNumber = extractPlotNumber(serialNumber);
         const ownerName = String(row['Plot owner name'] || '').trim();
         const membershipData = parseMembershipOrSurvey(String(row['Membership date & amount'] || ''));
         const surveyData = parseMembershipOrSurvey(String(row['Survey date & amount'] || ''));
 
-        const owner: Owner = {
-          id: newId('owner'),
-          plotId,
-          ownerName,
-          ownerMobile: String(row['Plot owner mobile'] || '').trim() || null,
-          residentOf: String(row['Resident of'] || '').trim() || null,
-          representedBy: String(row['Represented by'] || '').trim() || null,
-          representativeMobile: String(row['Representative mobile'] || '').trim() || null,
-          relationWithOwner: String(row['Relation with plot owner'] || '').trim() || null,
-        };
-
         const regOffice = String(row['Registration office'] || row['Registered at SRO'] || '').trim() || null;
         const registeredAtSro = String(row['Registered at SRO'] || row['Registration office'] || '').trim() || null;
 
-        const saleInfo: SaleInfo = {
-          id: newId('sale'),
-          plotId,
-          saleDeedNumber: String(row['Sale deed number'] || '').trim() || null,
-          saleDeedDate: parseExcelDate(row['Sale deed registration date']),
-          registrationOffice: regOffice,
-          registeredAtSro: registeredAtSro,
-          saleCount: row['Sale count'] ? parseInt(String(row['Sale count'])) || null : null,
-        };
+        const paymentsToCreate: {
+          paymentType: 'MEMBERSHIP' | 'SURVEY';
+          payerName: string | null;
+          referenceNumber: string | null;
+          amount: number | null;
+          bank: string | null;
+          receiptDate: Date | null;
+        }[] = [];
 
-        const payments: Payment[] = [
-          ...(membershipData.amount
-            ? [{
-                id: newId('pay'),
-                plotId,
-                paymentType: 'MEMBERSHIP' as const,
-                payerName: ownerName,
-                referenceNumber: membershipData.reference,
-                amount: membershipData.amount,
-                bank: membershipData.bank,
-                receiptDate: membershipData.date,
-                createdAt: now,
-              }]
-            : []),
-          ...(surveyData.amount
-            ? [{
-                id: newId('pay'),
-                plotId,
-                paymentType: 'SURVEY' as const,
-                payerName: ownerName,
-                referenceNumber: surveyData.reference,
-                amount: surveyData.amount,
-                bank: surveyData.bank,
-                receiptDate: surveyData.date,
-                createdAt: now,
-              }]
-            : []),
-        ];
+        if (membershipData.amount) {
+          paymentsToCreate.push({
+            paymentType: 'MEMBERSHIP',
+            payerName: ownerName,
+            referenceNumber: membershipData.reference,
+            amount: membershipData.amount,
+            bank: membershipData.bank,
+            receiptDate: membershipData.date,
+          });
+        }
+
+        if (surveyData.amount) {
+          paymentsToCreate.push({
+            paymentType: 'SURVEY',
+            payerName: ownerName,
+            referenceNumber: surveyData.reference,
+            amount: surveyData.amount,
+            bank: surveyData.bank,
+            receiptDate: surveyData.date,
+          });
+        }
 
         const digitalSurveyRaw = String(row['Digital survey'] || row['Digital Survey'] || '').trim();
-        const digitalSurvey = digitalSurveyRaw.toLowerCase() === 'done' || surveyData.amount
-          ? 'Done'
-          : digitalSurveyRaw.toLowerCase() === 'not done'
-          ? 'Not Done'
-          : 'Done';
+        const digitalSurvey =
+          digitalSurveyRaw.toLowerCase() === 'done' || surveyData.amount
+            ? 'Done'
+            : digitalSurveyRaw.toLowerCase() === 'not done'
+            ? 'Not Done'
+            : 'Done';
 
-        const plot: Plot = {
-          id: plotId,
-          serialNumber,
-          plotNumber,
-          plotArea: String(row['Plot area'] || '').trim() || null,
-          surveyNumber: String(row['Survey number'] || '').trim() || null,
-          venture: String(row['Venture'] || '').trim() || null,
-          plotStatus: String(row['Plot status'] || '').trim() || null,
-          lrsStatus: String(row['LRS status'] || '').trim() || null,
-          fencingStatus: String(row['Fencing status'] || '').trim() || null,
-          digitalSurvey,
-          remarks: null,
-          createdAt: now,
-          updatedAt: now,
-          owner,
-          saleInfo,
-          payments,
-        };
+        await prisma.$transaction(async (tx) => {
+          await tx.plot.create({
+            data: {
+              serialNumber,
+              plotNumber,
+              plotArea: String(row['Plot area'] || '').trim() || null,
+              surveyNumber: String(row['Survey number'] || '').trim() || null,
+              venture: String(row['Venture'] || '').trim() || null,
+              plotStatus: String(row['Plot status'] || '').trim() || null,
+              lrsStatus: String(row['LRS status'] || '').trim() || null,
+              fencingStatus: String(row['Fencing status'] || '').trim() || null,
+              digitalSurvey,
+              owner: {
+                create: {
+                  ownerName,
+                  ownerMobile: String(row['Plot owner mobile'] || '').trim() || null,
+                  residentOf: String(row['Resident of'] || '').trim() || null,
+                  representedBy: String(row['Represented by'] || '').trim() || null,
+                  representativeMobile: String(row['Representative mobile'] || '').trim() || null,
+                  relationWithOwner: String(row['Relation with plot owner'] || '').trim() || null,
+                },
+              },
+              saleInfo: {
+                create: {
+                  saleDeedNumber: String(row['Sale deed number'] || '').trim() || null,
+                  saleDeedDate: parseExcelDate(row['Sale deed registration date']),
+                  registrationOffice: regOffice,
+                  registeredAtSro: registeredAtSro,
+                  saleCount: row['Sale count'] ? parseInt(String(row['Sale count'])) || null : null,
+                },
+              },
+              payments: paymentsToCreate.length > 0 ? { create: paymentsToCreate } : undefined,
+            },
+          });
+        });
 
-        insertPlot(plot);
         imported++;
       } catch (err) {
         importErrors.push({
@@ -240,6 +238,19 @@ export async function POST(request: NextRequest) {
         });
       }
     }
+
+    await createAuditLog({
+      userId: user.userId,
+      action: 'IMPORT_PLOTS',
+      tableName: 'plots',
+      recordId: 'system_import',
+      details: {
+        totalRows: rawRows.length,
+        imported,
+        skipped,
+        failed: importErrors.length,
+      },
+    });
 
     return NextResponse.json({
       success: true,
@@ -257,6 +268,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
-// Suppress unused-variable warning (plots is used to satisfy the module import in tests)
-void plots;

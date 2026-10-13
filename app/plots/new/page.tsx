@@ -174,6 +174,34 @@ export default function NewPlotPage() {
         return;
       }
 
+      // If user attached images, upload them directly to PostgreSQL
+      for (const p of payments) {
+        if (p.referenceImages && p.referenceImages.length > 0) {
+          for (let i = 0; i < p.referenceImages.length; i++) {
+            const dataUrl = p.referenceImages[i];
+            const match = dataUrl.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
+            if (match) {
+              try {
+                const mimeType = match[1];
+                const byteCharacters = atob(match[2]);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let j = 0; j < byteCharacters.length; j++) {
+                  byteNumbers[j] = byteCharacters.charCodeAt(j);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], { type: mimeType });
+                const file = new File([blob], `${p.paymentType.toLowerCase()}_receipt_${i + 1}.png`, { type: mimeType });
+                const fd = new FormData();
+                fd.append('file', file);
+                await fetch(`/api/plots/${data.plot.id}/images`, { method: 'POST', body: fd });
+              } catch (imgErr) {
+                console.error('Image upload warning:', imgErr);
+              }
+            }
+          }
+        }
+      }
+
       router.push(`/plots/${data.plot.id}`);
     } catch {
       setError('Network error. Please try again.');
@@ -562,7 +590,7 @@ export default function NewPlotPage() {
                         {sro}
                       </option>
                     ))}
-                    {form.registrationOffice && !SRO_OPTIONS.includes(form.registrationOffice as any) && (
+                    {form.registrationOffice && !SRO_OPTIONS.includes(form.registrationOffice as (typeof SRO_OPTIONS)[number]) && (
                       <option value={form.registrationOffice}>{form.registrationOffice}</option>
                     )}
                     <option value="__add_custom__">+ Other SRO...</option>

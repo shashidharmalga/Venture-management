@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AppLayout from '@/components/AppLayout';
-import { getStatusColor } from '@/lib/utils';
 
 interface Stats {
+
   total: number;
   statsByStatus: Array<{ plotStatus: string | null; _count: { id: number } }>;
   statsByVenture: Array<{ venture: string | null; _count: { id: number } }>;
@@ -61,14 +61,24 @@ function DonutPieChart({
   const r = 70;
   const innerR = 44;
 
-  let currentAngle = -90;
-
-  const slicesWithArcs = validSlices.map((slice, idx) => {
+  const slicesWithArcs = validSlices.reduce<
+    Array<{
+      label: string;
+      count: number;
+      color: string;
+      idx: number;
+      fraction: number;
+      percentage: number;
+      path: string;
+      isHovered: boolean;
+      accumulatedAngle: number;
+    }>
+  >((acc, slice, idx) => {
+    const prevAngle = acc.length > 0 ? acc[acc.length - 1].accumulatedAngle : -90;
     const fraction = chartTotal > 0 ? slice.count / chartTotal : 0;
     const angleDelta = fraction * 360;
-    const startAngle = currentAngle;
-    const endAngle = currentAngle + angleDelta;
-    currentAngle = endAngle;
+    const startAngle = prevAngle;
+    const endAngle = prevAngle + angleDelta;
 
     const isHovered = hoveredIdx === idx;
     const effectiveR = isHovered ? r + 3 : r;
@@ -95,15 +105,19 @@ function DonutPieChart({
       path = `M ${x1} ${y1} A ${effectiveR} ${effectiveR} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x4} ${y4} Z`;
     }
 
-    return {
+    acc.push({
       ...slice,
       idx,
       fraction,
       percentage: Math.round(fraction * 100),
       path,
       isHovered,
-    };
-  });
+      accumulatedAngle: endAngle,
+    });
+
+    return acc;
+  }, []);
+
 
   const activeSlice = hoveredIdx !== null ? validSlices[hoveredIdx] : null;
   const activePct = activeSlice && chartTotal > 0 ? Math.round((activeSlice.count / chartTotal) * 100) : null;

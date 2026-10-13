@@ -1,16 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authenticateRequest } from '@/lib/utils';
+import { authenticateRequest, extractPlotNumber } from '@/lib/utils';
 import { plotSchema } from '@/lib/validations';
-import { extractPlotNumber } from '@/lib/utils';
-import {
-  findPlotById,
-  updatePlot,
-  deletePlot,
-  newId,
-  type Owner,
-  type SaleInfo,
-  type Payment,
-} from '@/lib/staticData';
+import { prisma } from '@/lib/prisma';
+import { createAuditLog } from '@/lib/audit';
 
 export async function GET(
   request: NextRequest,
@@ -22,13 +14,51 @@ export async function GET(
   }
 
   const { id } = await params;
-  const plot = findPlotById(id);
 
-  if (!plot) {
-    return NextResponse.json({ error: 'Plot not found' }, { status: 404 });
+  try {
+    const plot = await prisma.plot.findUnique({
+      where: { id },
+      include: {
+        owner: true,
+        saleInfo: true,
+        payments: {
+          orderBy: { createdAt: 'desc' },
+        },
+        images: {
+          select: {
+            id: true,
+            plotId: true,
+            fileName: true,
+            mimeType: true,
+            fileSize: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    if (!plot) {
+      return NextResponse.json({ error: 'Plot not found' }, { status: 404 });
+    }
+
+    const formattedPlot = {
+      ...plot,
+      images: plot.images.map((img) => ({
+        ...img,
+        url: `/api/plots/${plot.id}/images/${img.id}`,
+      })),
+      payments: plot.payments.map((p) => ({
+        ...p,
+        amount: p.amount ? Number(p.amount) : null,
+      })),
+    };
+
+    return NextResponse.json({ plot: formattedPlot });
+  } catch (error) {
+    console.error('Get plot error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
-
-  return NextResponse.json({ plot });
 }
 
 export async function PUT(
@@ -43,6 +73,15 @@ export async function PUT(
   const { id } = await params;
 
   try {
+    const existing = await prisma.plot.findUnique({
+      where: { id },
+      include: { owner: true, saleInfo: true, payments: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: 'Plot not found' }, { status: 404 });
+    }
+
     const body = await request.json();
     const parsed = plotSchema.safeParse(body);
 
@@ -53,72 +92,172 @@ export async function PUT(
       );
     }
 
-    const current = findPlotById(id);
-    if (!current) {
-      return NextResponse.json({ error: 'Plot not found' }, { status: 404 });
+    const data = parsed.data;
+
+    // If serial number changed, ensure no conflict
+    if (data.serialNumber !== existing.serialNumber) {
+      const serialConflict = await prisma.plot.findUnique({
+        where: { serialNumber: data.serialNumber },
+      });
+      if (serialConflict && serialConflict.id !== id) {
+        return NextResponse.json(
+          { error: 'Another plot with this serial number already exists' },
+          { status: 409 }
+        );
+      }
     }
 
-    const data = parsed.data;
     const plotNumber = extractPlotNumber(data.serialNumber);
+    const regOffice = data.registeredAtSro || data.registrationOffice || null;
+    const saleCount =
+      data.saleCount !== undefined && data.saleCount !== null && data.saleCount !== ''
+        ? parseInt(String(data.saleCount), 10)
+        : existing.saleInfo?.saleCount || 1;
 
-    const owner: Owner = {
-      id: current.owner?.id ?? newId('owner'),
-      plotId: id,
-      ownerName: data.ownerName,
-      ownerMobile: data.ownerMobile ?? null,
-      residentOf: data.residentOf ?? null,
-      representedBy: data.representedBy ?? null,
-      representativeMobile: data.representativeMobile ?? null,
-      relationWithOwner: data.relationWithOwner ?? null,
-    };
+    // Transactionally update Plot, Owner, SaleInfo, and optionally Payments
+    const updated = await prisma.$transaction(async (tx) => {
+      // 1. Update Plot core fields
+      const updatedPlot = await tx.plot.update({
+        where: { id },
+        data: {
+          serialNumber: data.serialNumber,
+          plotNumber,
+          plotArea: data.plotArea !== undefined ? data.plotArea : existing.plotArea,
+          surveyNumber: data.surveyNumber !== undefined ? data.surveyNumber : existing.surveyNumber,
+          venture: data.venture !== undefined ? data.venture : existing.venture,
+          plotStatus: data.plotStatus !== undefined ? data.plotStatus : existing.plotStatus,
+          lrsStatus: data.lrsStatus !== undefined ? data.lrsStatus : existing.lrsStatus,
+          fencingStatus: data.fencingStatus !== undefined ? data.fencingStatus : existing.fencingStatus,
+          digitalSurvey: data.digitalSurvey !== undefined ? data.digitalSurvey : existing.digitalSurvey,
+          description: data.description !== undefined ? data.description : existing.description,
+          remarks: data.remarks !== undefined ? data.remarks : existing.remarks,
+        },
+      });
 
-    const saleInfo: SaleInfo = {
-      id: current.saleInfo?.id ?? newId('sale'),
-      plotId: id,
-      saleDeedNumber: data.saleDeedNumber ?? null,
-      saleDeedDate: data.saleDeedDate ? new Date(data.saleDeedDate) : null,
-      registrationOffice: data.registeredAtSro || data.registrationOffice || null,
-      registeredAtSro: data.registeredAtSro || data.registrationOffice || null,
-      saleCount: data.saleCount ?? null,
-    };
+      // 2. Upsert Owner
+      await tx.owner.upsert({
+        where: { plotId: id },
+        create: {
+          plotId: id,
+          ownerName: data.ownerName,
+          ownerMobile: data.ownerMobile || null,
+          residentOf: data.residentOf || null,
+          representedBy: data.representedBy || null,
+          representativeMobile: data.representativeMobile || null,
+          relationWithOwner: data.relationWithOwner || null,
+        },
+        update: {
+          ownerName: data.ownerName,
+          ownerMobile: data.ownerMobile || null,
+          residentOf: data.residentOf || null,
+          representedBy: data.representedBy || null,
+          representativeMobile: data.representativeMobile || null,
+          relationWithOwner: data.relationWithOwner || null,
+        },
+      });
 
-    const payments: Payment[] =
-      data.payments !== undefined
-        ? data.payments.map((p) => ({
-            id: newId('pay'),
-            plotId: id,
-            paymentType: p.paymentType,
-            payerName: p.payerName ?? null,
-            referenceNumber: p.referenceNumber ?? null,
-            amount: p.amount ?? null,
-            bank: p.bank ?? null,
-            receiptDate: p.receiptDate ? new Date(p.receiptDate) : null,
-            createdAt: new Date(),
-            referenceImages: p.referenceImages ?? [],
-          }))
-        : current.payments;
+      // 3. Upsert SaleInfo
+      await tx.saleInfo.upsert({
+        where: { plotId: id },
+        create: {
+          plotId: id,
+          saleDeedNumber: data.saleDeedNumber || null,
+          saleDeedDate: data.saleDeedDate ? new Date(data.saleDeedDate) : null,
+          registrationOffice: regOffice,
+          registeredAtSro: regOffice,
+          saleCount,
+        },
+        update: {
+          saleDeedNumber: data.saleDeedNumber || null,
+          saleDeedDate: data.saleDeedDate ? new Date(data.saleDeedDate) : null,
+          registrationOffice: regOffice,
+          registeredAtSro: regOffice,
+          saleCount,
+        },
+      });
 
-    const updated = updatePlot(id, {
-      serialNumber: data.serialNumber,
-      plotNumber,
-      plotArea: data.plotArea ?? null,
-      surveyNumber: data.surveyNumber ?? null,
-      venture: data.venture ?? null,
-      plotStatus: data.plotStatus ?? null,
-      lrsStatus: data.lrsStatus ?? null,
-      fencingStatus: data.fencingStatus ?? null,
-      digitalSurvey: data.digitalSurvey ?? null,
-      description: data.description ?? null,
-      remarks: data.remarks ?? null,
-      owner,
-      saleInfo,
-      payments,
+      // 4. Update payments if array was passed in payload
+      if (data.payments !== undefined) {
+        // Delete payments not in the new payload, or replace all to maintain consistency
+        await tx.payment.deleteMany({ where: { plotId: id } });
+
+        if (data.payments.length > 0) {
+          await tx.payment.createMany({
+            data: data.payments.map((p) => {
+              const typeUpper = p.paymentType.toUpperCase();
+              const typeEnum = typeUpper === 'SURVEY' ? 'SURVEY' : 'MEMBERSHIP';
+              return {
+                plotId: id,
+                paymentType: typeEnum,
+                payerName: p.payerName || null,
+                referenceNumber: p.referenceNumber || null,
+                amount:
+                  p.amount !== undefined && p.amount !== null && p.amount !== ''
+                    ? Number(p.amount)
+                    : null,
+                bank: p.bank || null,
+                receiptDate: p.receiptDate ? new Date(p.receiptDate) : null,
+              };
+            }),
+          });
+        }
+      }
+
+      return updatedPlot;
     });
 
-    return NextResponse.json({ plot: updated });
+    // Fetch refreshed complete record
+    const complete = await prisma.plot.findUnique({
+      where: { id },
+      include: {
+        owner: true,
+        saleInfo: true,
+        payments: { orderBy: { createdAt: 'desc' } },
+        images: {
+          select: {
+            id: true,
+            plotId: true,
+            fileName: true,
+            mimeType: true,
+            fileSize: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    await createAuditLog({
+      userId: user.userId,
+      action: 'UPDATE_PLOT',
+      tableName: 'plots',
+      recordId: id,
+      details: {
+        serialNumber: updated.serialNumber,
+        plotNumber: updated.plotNumber,
+        venture: updated.venture,
+        plotStatus: updated.plotStatus,
+      },
+    });
+
+    return NextResponse.json({
+      plot: complete
+        ? {
+            ...complete,
+            images: complete.images.map((img) => ({
+              ...img,
+              url: `/api/plots/${complete.id}/images/${img.id}`,
+            })),
+            payments: complete.payments.map((p) => ({
+              ...p,
+              amount: p.amount ? Number(p.amount) : null,
+            })),
+          }
+        : null,
+    });
   } catch (error) {
     console.error('Update plot error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal server error updating plot' }, { status: 500 });
   }
 }
 
@@ -127,16 +266,41 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const user = authenticateRequest(request);
-  if (!user || user.role !== 'ADMIN') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  // Server-side Role Check: Only ADMIN can delete plots
+  if (user.role !== 'ADMIN') {
+    return NextResponse.json(
+      { error: 'Forbidden: Only administrators can delete plot records' },
+      { status: 403 }
+    );
   }
 
   const { id } = await params;
 
-  const existed = deletePlot(id);
-  if (!existed) {
-    return NextResponse.json({ error: 'Plot not found' }, { status: 404 });
-  }
+  try {
+    const existing = await prisma.plot.findUnique({
+      where: { id },
+      select: { id: true, serialNumber: true, plotNumber: true },
+    });
 
-  return NextResponse.json({ success: true });
+    if (!existing) {
+      return NextResponse.json({ error: 'Plot not found' }, { status: 404 });
+    }
+
+    // Delete plot; PostgreSQL cascades delete to owner, saleInfo, payments, images, audit_logs
+    await prisma.plot.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: `Plot ${existing.plotNumber} (${existing.serialNumber}) deleted successfully`,
+    });
+  } catch (error) {
+    console.error('Delete plot error:', error);
+    return NextResponse.json({ error: 'Internal server error deleting plot' }, { status: 500 });
+  }
 }

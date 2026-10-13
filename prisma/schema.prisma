@@ -23,9 +23,10 @@ model Plot {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
-  owner    Owner?
-  saleInfo SaleInfo?
-  payments Payment[]
+  owner     Owner?
+  saleInfo  SaleInfo?
+  payments  Payment[]
+  images    PlotImage[]
   auditLogs AuditLog[]
 
   @@index([plotNumber])
@@ -34,6 +35,22 @@ model Plot {
   @@index([plotStatus])
   @@map("plots")
 }
+
+model PlotImage {
+  id        String   @id @default(cuid())
+  plotId    String   @map("plot_id")
+  fileName  String   @map("file_name")
+  mimeType  String   @map("mime_type")
+  data      Bytes
+  fileSize  Int      @map("file_size")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  plot Plot @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@index([plotId])
+  @@map("plot_images")
+}
+
 
 model Owner {
   id                   String  @id @default(cuid())

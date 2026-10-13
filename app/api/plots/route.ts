@@ -1,22 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authenticateRequest } from '@/lib/utils';
+import { authenticateRequest, extractPlotNumber } from '@/lib/utils';
 import { searchSchema, plotSchema } from '@/lib/validations';
-import { extractPlotNumber } from '@/lib/utils';
-import {
-  plots,
-  insertPlot,
-  findPlotBySerialNumber,
-  newId,
-  type Plot,
-  type Owner,
-  type SaleInfo,
-  type Payment,
-} from '@/lib/staticData';
-
-// ─── Case-insensitive contains helper ────────────────────────────────────────
-function ci(hay: string | null | undefined, needle: string): boolean {
-  return !!hay && hay.toLowerCase().includes(needle.toLowerCase());
-}
+import { prisma } from '@/lib/prisma';
+import { createAuditLog } from '@/lib/audit';
+import { Prisma } from '@/generated/prisma';
 
 export async function GET(request: NextRequest) {
   const user = authenticateRequest(request);
@@ -24,67 +11,132 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { searchParams } = new URL(request.url);
-  const params = searchSchema.parse({
-    q: searchParams.get('q') || undefined,
-    plotStatus: searchParams.get('plotStatus') || undefined,
-    venture: searchParams.get('venture') || undefined,
-    lrsStatus: searchParams.get('lrsStatus') || undefined,
-    page: searchParams.get('page') || 1,
-    limit: searchParams.get('limit') || 20,
-    sortBy: searchParams.get('sortBy') || 'serialNumber',
-    sortOrder: searchParams.get('sortOrder') || 'asc',
-  });
+  try {
+    const { searchParams } = new URL(request.url);
+    const params = searchSchema.parse({
+      q: searchParams.get('q') || undefined,
+      plotStatus: searchParams.get('plotStatus') || undefined,
+      venture: searchParams.get('venture') || undefined,
+      lrsStatus: searchParams.get('lrsStatus') || undefined,
+      page: searchParams.get('page') || 1,
+      limit: searchParams.get('limit') || 20,
+      sortBy: searchParams.get('sortBy') || 'serialNumber',
+      sortOrder: searchParams.get('sortOrder') || 'asc',
+    });
 
-  const { q, plotStatus, venture, lrsStatus, page, limit, sortBy, sortOrder } = params;
+    const { q, plotStatus, venture, lrsStatus, page, limit, sortBy, sortOrder } = params;
 
-  // ── Filter ────────────────────────────────────────────────────────────────
-  let filtered = plots.filter((p) => {
-    if (plotStatus && p.plotStatus?.trim().toLowerCase() !== plotStatus.trim().toLowerCase()) return false;
-    if (venture && p.venture?.trim().toLowerCase() !== venture.trim().toLowerCase()) return false;
-    if (lrsStatus && p.lrsStatus?.trim().toLowerCase() !== lrsStatus.trim().toLowerCase()) return false;
-    if (q) {
-      const matches =
-        ci(p.serialNumber, q) ||
-        ci(p.plotNumber, q) ||
-        ci(p.surveyNumber, q) ||
-        ci(p.venture, q) ||
-        ci(p.owner?.ownerName, q) ||
-        ci(p.owner?.ownerMobile, q) ||
-        ci(p.owner?.representedBy, q) ||
-        ci(p.owner?.representativeMobile, q);
-      if (!matches) return false;
+    // Build Prisma Where Clause
+    const whereConditions: Prisma.PlotWhereInput[] = [];
+
+    if (plotStatus && plotStatus.trim()) {
+      whereConditions.push({
+        plotStatus: { equals: plotStatus.trim(), mode: 'insensitive' },
+      });
     }
-    return true;
-  });
 
-  // ── Sort ──────────────────────────────────────────────────────────────────
-  const dir = sortOrder === 'desc' ? -1 : 1;
-  filtered.sort((a, b) => {
+    if (venture && venture.trim()) {
+      whereConditions.push({
+        venture: { equals: venture.trim(), mode: 'insensitive' },
+      });
+    }
+
+    if (lrsStatus && lrsStatus.trim()) {
+      whereConditions.push({
+        lrsStatus: { equals: lrsStatus.trim(), mode: 'insensitive' },
+      });
+    }
+
+    if (q && q.trim()) {
+      const query = q.trim();
+      whereConditions.push({
+        OR: [
+          { serialNumber: { contains: query, mode: 'insensitive' } },
+          { plotNumber: { contains: query, mode: 'insensitive' } },
+          { surveyNumber: { contains: query, mode: 'insensitive' } },
+          { venture: { contains: query, mode: 'insensitive' } },
+          { remarks: { contains: query, mode: 'insensitive' } },
+          { description: { contains: query, mode: 'insensitive' } },
+          { owner: { ownerName: { contains: query, mode: 'insensitive' } } },
+          { owner: { ownerMobile: { contains: query, mode: 'insensitive' } } },
+          { owner: { representedBy: { contains: query, mode: 'insensitive' } } },
+          { owner: { representativeMobile: { contains: query, mode: 'insensitive' } } },
+          { saleInfo: { saleDeedNumber: { contains: query, mode: 'insensitive' } } },
+        ],
+      });
+    }
+
+    const where: Prisma.PlotWhereInput =
+      whereConditions.length > 0 ? { AND: whereConditions } : {};
+
+    // Order By
+    let orderBy: Prisma.PlotOrderByWithRelationInput = { serialNumber: sortOrder };
     if (sortBy === 'ownerName') {
-      const an = a.owner?.ownerName ?? '';
-      const bn = b.owner?.ownerName ?? '';
-      return an.localeCompare(bn) * dir;
+      orderBy = { owner: { ownerName: sortOrder } };
+    } else if (
+      ['plotNumber', 'serialNumber', 'surveyNumber', 'venture', 'plotStatus', 'lrsStatus', 'createdAt', 'updatedAt'].includes(
+        sortBy
+      )
+    ) {
+      orderBy = { [sortBy]: sortOrder };
     }
-    const av = String((a as unknown as Record<string, unknown>)[sortBy] ?? '');
-    const bv = String((b as unknown as Record<string, unknown>)[sortBy] ?? '');
-    return av.localeCompare(bv) * dir;
-  });
 
-  // ── Paginate ──────────────────────────────────────────────────────────────
-  const total = filtered.length;
-  const skip = (page - 1) * limit;
-  const paginated = filtered.slice(skip, skip + limit);
+    const skip = (page - 1) * limit;
 
-  return NextResponse.json({
-    plots: paginated,
-    pagination: {
-      total,
-      page,
-      limit,
-      pages: Math.ceil(total / limit),
-    },
-  });
+    const [total, plotsList] = await Promise.all([
+      prisma.plot.count({ where }),
+      prisma.plot.findMany({
+        where,
+        orderBy,
+        skip,
+        take: limit,
+        include: {
+          owner: true,
+          saleInfo: true,
+          payments: {
+            orderBy: { createdAt: 'desc' },
+          },
+          images: {
+            select: {
+              id: true,
+              plotId: true,
+              fileName: true,
+              mimeType: true,
+              fileSize: true,
+              createdAt: true,
+            },
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+      }),
+    ]);
+
+    // Format plots for client consumption
+    const formattedPlots = plotsList.map((plot) => ({
+      ...plot,
+      images: plot.images.map((img) => ({
+        ...img,
+        url: `/api/plots/${plot.id}/images/${img.id}`,
+      })),
+      payments: plot.payments.map((p) => ({
+        ...p,
+        amount: p.amount ? Number(p.amount) : null,
+      })),
+    }));
+
+    return NextResponse.json({
+      plots: formattedPlots,
+      pagination: {
+        total,
+        page,
+        limit,
+        pages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error) {
+    console.error('List plots error:', error);
+    return NextResponse.json({ error: 'Internal server error fetching plots' }, { status: 500 });
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -106,76 +158,118 @@ export async function POST(request: NextRequest) {
 
     const data = parsed.data;
 
-    if (findPlotBySerialNumber(data.serialNumber)) {
+    // Check uniqueness of serial number
+    const existing = await prisma.plot.findUnique({
+      where: { serialNumber: data.serialNumber },
+    });
+
+    if (existing) {
       return NextResponse.json(
         { error: 'A plot with this serial number already exists' },
         { status: 409 }
       );
     }
 
-    const plotId = newId('plot');
-    const now = new Date();
     const plotNumber = extractPlotNumber(data.serialNumber);
+    const regOffice = data.registeredAtSro || data.registrationOffice || null;
+    const saleCount =
+      data.saleCount !== undefined && data.saleCount !== null && data.saleCount !== ''
+        ? parseInt(String(data.saleCount), 10)
+        : 1;
 
-    const owner: Owner = {
-      id: newId('owner'),
-      plotId,
-      ownerName: data.ownerName,
-      ownerMobile: data.ownerMobile ?? null,
-      residentOf: data.residentOf ?? null,
-      representedBy: data.representedBy ?? null,
-      representativeMobile: data.representativeMobile ?? null,
-      relationWithOwner: data.relationWithOwner ?? null,
-    };
+    // Execute atomic creation in transaction
+    const createdPlot = await prisma.$transaction(async (tx) => {
+      const plot = await tx.plot.create({
+        data: {
+          serialNumber: data.serialNumber,
+          plotNumber,
+          plotArea: data.plotArea || null,
+          surveyNumber: data.surveyNumber || null,
+          venture: data.venture || null,
+          plotStatus: data.plotStatus || null,
+          lrsStatus: data.lrsStatus || null,
+          fencingStatus: data.fencingStatus || null,
+          digitalSurvey: data.digitalSurvey || null,
+          description: data.description || null,
+          remarks: data.remarks || null,
+          owner: {
+            create: {
+              ownerName: data.ownerName,
+              ownerMobile: data.ownerMobile || null,
+              residentOf: data.residentOf || null,
+              representedBy: data.representedBy || null,
+              representativeMobile: data.representativeMobile || null,
+              relationWithOwner: data.relationWithOwner || null,
+            },
+          },
+          saleInfo: {
+            create: {
+              saleDeedNumber: data.saleDeedNumber || null,
+              saleDeedDate: data.saleDeedDate ? new Date(data.saleDeedDate) : null,
+              registrationOffice: regOffice,
+              registeredAtSro: regOffice,
+              saleCount,
+            },
+          },
+          payments: data.payments && data.payments.length > 0
+            ? {
+                create: data.payments.map((p) => {
+                  const typeUpper = p.paymentType.toUpperCase();
+                  const typeEnum = typeUpper === 'SURVEY' ? 'SURVEY' : 'MEMBERSHIP';
+                  return {
+                    paymentType: typeEnum,
+                    payerName: p.payerName || null,
+                    referenceNumber: p.referenceNumber || null,
+                    amount:
+                      p.amount !== undefined && p.amount !== null && p.amount !== ''
+                        ? Number(p.amount)
+                        : null,
+                    bank: p.bank || null,
+                    receiptDate: p.receiptDate ? new Date(p.receiptDate) : null,
+                  };
+                }),
+              }
+            : undefined,
+        },
+        include: {
+          owner: true,
+          saleInfo: true,
+          payments: true,
+        },
+      });
 
-    const saleInfo: SaleInfo = {
-      id: newId('sale'),
-      plotId,
-      saleDeedNumber: data.saleDeedNumber ?? null,
-      saleDeedDate: data.saleDeedDate ? new Date(data.saleDeedDate) : null,
-      registrationOffice: data.registeredAtSro || data.registrationOffice || null,
-      registeredAtSro: data.registeredAtSro || data.registrationOffice || null,
-      saleCount: data.saleCount ?? null,
-    };
+      return plot;
+    });
 
-    const payments: Payment[] = (data.payments ?? []).map((p) => ({
-      id: newId('pay'),
-      plotId,
-      paymentType: p.paymentType,
-      payerName: p.payerName ?? null,
-      referenceNumber: p.referenceNumber ?? null,
-      amount: p.amount ?? null,
-      bank: p.bank ?? null,
-      receiptDate: p.receiptDate ? new Date(p.receiptDate) : null,
-      createdAt: now,
-      referenceImages: p.referenceImages ?? [],
-    }));
+    // Record audit log
+    await createAuditLog({
+      userId: user.userId,
+      action: 'CREATE_PLOT',
+      tableName: 'plots',
+      recordId: createdPlot.id,
+      details: {
+        serialNumber: createdPlot.serialNumber,
+        plotNumber: createdPlot.plotNumber,
+        ownerName: createdPlot.owner?.ownerName,
+        venture: createdPlot.venture,
+      },
+    });
 
-    const plot: Plot = {
-      id: plotId,
-      serialNumber: data.serialNumber,
-      plotNumber,
-      plotArea: data.plotArea ?? null,
-      surveyNumber: data.surveyNumber ?? null,
-      venture: data.venture ?? null,
-      plotStatus: data.plotStatus ?? null,
-      lrsStatus: data.lrsStatus ?? null,
-      fencingStatus: data.fencingStatus ?? null,
-      digitalSurvey: data.digitalSurvey ?? null,
-      description: data.description ?? null,
-      remarks: data.remarks ?? null,
-      createdAt: now,
-      updatedAt: now,
-      owner,
-      saleInfo,
-      payments,
-    };
-
-    insertPlot(plot);
-
-    return NextResponse.json({ plot }, { status: 201 });
-  } catch (error: unknown) {
+    return NextResponse.json(
+      {
+        plot: {
+          ...createdPlot,
+          images: [],
+          payments: createdPlot.payments.map((p) => ({
+            ...p,
+            amount: p.amount ? Number(p.amount) : null,
+          })),
+        },
+      },
+      { status: 201 }
+    );
+  } catch (error) {
     console.error('Create plot error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal server error creating plot' }, { status: 500 });
   }
 }

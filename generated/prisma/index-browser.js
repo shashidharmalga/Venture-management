@@ -130,9 +130,21 @@ exports.Prisma.PlotScalarFieldEnum = {
   plotStatus: 'plotStatus',
   lrsStatus: 'lrsStatus',
   fencingStatus: 'fencingStatus',
+  digitalSurvey: 'digitalSurvey',
+  description: 'description',
   remarks: 'remarks',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PlotImageScalarFieldEnum = {
+  id: 'id',
+  plotId: 'plotId',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  data: 'data',
+  fileSize: 'fileSize',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.OwnerScalarFieldEnum = {
@@ -152,6 +164,7 @@ exports.Prisma.SaleInfoScalarFieldEnum = {
   saleDeedNumber: 'saleDeedNumber',
   saleDeedDate: 'saleDeedDate',
   registrationOffice: 'registrationOffice',
+  registeredAtSro: 'registeredAtSro',
   saleCount: 'saleCount'
 };
 
@@ -224,6 +237,7 @@ exports.UserRole = exports.$Enums.UserRole = {
 
 exports.Prisma.ModelName = {
   Plot: 'Plot',
+  PlotImage: 'PlotImage',
   Owner: 'Owner',
   SaleInfo: 'SaleInfo',
   Payment: 'Payment',

@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import Link from 'next/link';
 import AppLayout from '@/components/AppLayout';
+
 
 interface PreviewRow {
   serialNumber: string;
@@ -300,7 +302,7 @@ export default function ImportPage() {
 
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
               <button className="btn btn-secondary" onClick={reset}>Import Another File</button>
-              <a href="/plots" className="btn btn-primary">→ View Plots</a>
+              <Link href="/plots" className="btn btn-primary">→ View Plots</Link>
             </div>
           </div>
         )}

@@ -1,11 +1,17 @@
 'use client';
 
-import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import AppLayout from '@/components/AppLayout';
-import { getStatusColor, formatDate } from '@/lib/utils';
+import { getStatusColor } from '@/lib/utils';
 import { PLOT_STATUS_OPTIONS, LRS_STATUS_OPTIONS } from '@/lib/constants';
+
+function renderSortIcon(sortBy: string, sortOrder: string, field: string) {
+  if (sortBy !== field) return <span style={{ color: '#cbd5e1' }}>↕</span>;
+  return <span style={{ color: '#3b82f6' }}>{sortOrder === 'asc' ? '↑' : '↓'}</span>;
+}
+
 
 interface Plot {
   id: string;
@@ -54,8 +60,8 @@ function PlotsPageContent() {
   // Local search input (not immediately applied)
   const [searchInput, setSearchInput] = useState(q);
 
-  const fetchPlots = useCallback(() => {
-    setLoading(true);
+  useEffect(() => {
+    let ignore = false;
     const params = new URLSearchParams();
     if (q) params.set('q', q);
     if (plotStatus) params.set('plotStatus', plotStatus);
@@ -68,15 +74,21 @@ function PlotsPageContent() {
     fetch(`/api/plots?${params}`)
       .then((r) => r.json())
       .then((data) => {
-        setPlots(data.plots || []);
-        setPagination(data.pagination);
+        if (!ignore) {
+          setPlots(data.plots || []);
+          setPagination(data.pagination);
+          setLoading(false);
+        }
       })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!ignore) setLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, [q, plotStatus, venture, lrsStatus, page, sortBy, sortOrder]);
 
-  useEffect(() => {
-    fetchPlots();
-  }, [fetchPlots]);
 
   // Load filter options
   useEffect(() => {
@@ -121,11 +133,6 @@ function PlotsPageContent() {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(p));
     router.push(`/plots?${params}`);
-  };
-
-  const SortIcon = ({ field }: { field: string }) => {
-    if (sortBy !== field) return <span style={{ color: '#cbd5e1' }}>↕</span>;
-    return <span style={{ color: '#3b82f6' }}>{sortOrder === 'asc' ? '↑' : '↓'}</span>;
   };
 
   const handlePrint = (plotId: string) => {
@@ -266,13 +273,13 @@ function PlotsPageContent() {
                       style={{ cursor: 'pointer', userSelect: 'none' }}
                       onClick={() => setSort('serialNumber')}
                     >
-                      Serial / Plot No <SortIcon field="serialNumber" />
+                      Serial / Plot No {renderSortIcon(sortBy, sortOrder, 'serialNumber')}
                     </th>
                     <th
                       style={{ cursor: 'pointer', userSelect: 'none' }}
                       onClick={() => setSort('ownerName')}
                     >
-                      Owner Name <SortIcon field="ownerName" />
+                      Owner Name {renderSortIcon(sortBy, sortOrder, 'ownerName')}
                     </th>
                     <th>Mobile</th>
                     <th>Plot Area</th>

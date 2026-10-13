@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { signToken } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
+import { signToken, comparePassword } from '@/lib/auth';
 import { loginSchema } from '@/lib/validations';
-import { STATIC_USERS } from '@/lib/staticData';
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,25 +14,39 @@ export async function POST(request: NextRequest) {
 
     const { username, password } = parsed.data;
 
-    // Find user by username or email
-    const user = STATIC_USERS.find(
-      (u) => u.username === username || u.email === username
-    );
+    // Find user in Neon PostgreSQL by username or email
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { username: { equals: username, mode: 'insensitive' } },
+          { email: { equals: username, mode: 'insensitive' } },
+        ],
+      },
+    });
 
     if (!user) {
       return NextResponse.json({ error: 'Invalid username or password' }, { status: 401 });
     }
 
-    // In static mode, passwordHash stores the plaintext password for simplicity
-    if (password !== user.passwordHash) {
+    const isValid = await comparePassword(password, user.passwordHash);
+    if (!isValid) {
       return NextResponse.json({ error: 'Invalid username or password' }, { status: 401 });
     }
 
-    const token = signToken({ userId: user.id, username: user.username, role: user.role });
+    const token = signToken({
+      userId: user.id,
+      username: user.username,
+      role: user.role,
+    });
 
     const response = NextResponse.json({
       success: true,
-      user: { id: user.id, username: user.username, role: user.role },
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+      },
     });
 
     response.cookies.set('auth_token', token, {

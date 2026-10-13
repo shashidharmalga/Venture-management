@@ -17,6 +17,8 @@ model Plot {
   plotStatus    String?  @map("plot_status")
   lrsStatus     String?  @map("lrs_status")
   fencingStatus String?  @map("fencing_status")
+  digitalSurvey String?  @map("digital_survey")
+  description   String?
   remarks       String?
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
@@ -24,6 +26,7 @@ model Plot {
   owner     Owner?
   saleInfo  SaleInfo?
   payments  Payment[]
+  images    PlotImage[]
   auditLogs AuditLog[]
 
   @@index([plotNumber])
@@ -31,6 +34,21 @@ model Plot {
   @@index([venture])
   @@index([plotStatus])
   @@map("plots")
+}
+
+model PlotImage {
+  id        String   @id @default(cuid())
+  plotId    String   @map("plot_id")
+  fileName  String   @map("file_name")
+  mimeType  String   @map("mime_type")
+  data      Bytes
+  fileSize  Int      @map("file_size")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  plot Plot @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@index([plotId])
+  @@map("plot_images")
 }
 
 model Owner {
@@ -56,6 +74,7 @@ model SaleInfo {
   saleDeedNumber     String?   @map("sale_deed_number")
   saleDeedDate       DateTime? @map("sale_deed_date")
   registrationOffice String?   @map("registration_office")
+  registeredAtSro    String?   @map("registered_at_sro")
   saleCount          Int?      @default(1) @map("sale_count")
 
   plot Plot @relation(fields: [plotId], references: [id], onDelete: Cascade)
