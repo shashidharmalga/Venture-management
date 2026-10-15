@@ -295,14 +295,19 @@ function DonutPieChart({
   );
 }
 
+let cachedDashboardStats: Stats | null = null;
+
 export default function DashboardPage() {
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<Stats | null>(cachedDashboardStats);
+  const [loading, setLoading] = useState(!cachedDashboardStats);
 
   useEffect(() => {
     fetch('/api/stats')
       .then((r) => r.json())
-      .then(setStats)
+      .then((data) => {
+        cachedDashboardStats = data;
+        setStats(data);
+      })
       .finally(() => setLoading(false));
   }, []);
 

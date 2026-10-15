@@ -74,20 +74,30 @@ interface User {
   role: string;
 }
 
+// Module-level cache so AppLayout immediately displays user info across page transitions
+let cachedUser: User | null = null;
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(cachedUser);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     fetch('/api/auth/me')
       .then((r) => r.json())
       .then((data) => {
-        if (data.user) setUser(data.user);
-        else router.push('/login');
+        if (data.user) {
+          cachedUser = data.user;
+          setUser(data.user);
+        } else {
+          cachedUser = null;
+          router.push('/login');
+        }
       })
-      .catch(() => router.push('/login'));
+      .catch(() => {
+        if (!cachedUser) router.push('/login');
+      });
   }, [router]);
 
   // Lock body scroll on mobile when drawer is open
@@ -103,6 +113,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [sidebarOpen]);
 
   const handleLogout = async () => {
+    cachedUser = null;
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/login');
   };
@@ -220,6 +231,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 onClick={() => setSidebarOpen(false)}
                 style={{
                   display: 'flex',

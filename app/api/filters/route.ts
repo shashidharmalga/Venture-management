@@ -3,10 +3,27 @@ import { authenticateRequest } from '@/lib/utils';
 import { prisma } from '@/lib/prisma';
 import { PLOT_STATUS_OPTIONS, LRS_STATUS_OPTIONS, DEFAULT_VENTURES } from '@/lib/constants';
 
+let cachedFilters: {
+  plotStatuses: string[];
+  ventures: string[];
+  lrsStatuses: string[];
+} | null = null;
+let lastCacheTime = 0;
+const CACHE_TTL = 60 * 1000; // 60 seconds
+
 export async function GET(request: NextRequest) {
   const user = authenticateRequest(request);
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  // Return cached filters if still fresh
+  if (cachedFilters && Date.now() - lastCacheTime < CACHE_TTL) {
+    return NextResponse.json(cachedFilters, {
+      headers: {
+        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+      },
+    });
   }
 
   try {
@@ -56,13 +73,24 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({
+    cachedFilters = {
       plotStatuses,
       ventures: Array.from(ventureSet).sort(),
       lrsStatuses,
+    };
+    lastCacheTime = Date.now();
+
+    return NextResponse.json(cachedFilters, {
+      headers: {
+        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+      },
     });
   } catch (error) {
     console.error('Filters query error:', error);
+    if (cachedFilters) {
+      return NextResponse.json(cachedFilters);
+    }
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
+

@@ -22,6 +22,8 @@ interface Plot {
   plotStatus: string | null;
   lrsStatus: string | null;
   digitalSurvey?: string | null;
+  isMember?: boolean;
+  membershipStatus?: string;
   owner: {
     ownerName: string;
     ownerMobile: string | null;
@@ -35,29 +37,49 @@ interface PaginationInfo {
   pages: number;
 }
 
+// Module-level caches for instantaneous navigation
+let cachedFiltersData: {
+  plotStatuses: string[];
+  ventures: string[];
+  lrsStatuses: string[];
+} | null = null;
+
+let cachedPlotsData: {
+  plots: Plot[];
+  pagination: PaginationInfo | null;
+  key: string;
+} | null = null;
+
 function PlotsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  const [plots, setPlots] = useState<Plot[]>([]);
-  const [pagination, setPagination] = useState<PaginationInfo | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({
-    plotStatuses: [...PLOT_STATUS_OPTIONS],
-    ventures: [] as string[],
-    lrsStatuses: [...LRS_STATUS_OPTIONS],
-  });
 
   // Read params from URL
   const q = searchParams.get('q') || '';
   const plotStatus = searchParams.get('plotStatus') || '';
   const venture = searchParams.get('venture') || '';
   const lrsStatus = searchParams.get('lrsStatus') || '';
+  const followUp = searchParams.get('followUp') || '';
   const page = parseInt(searchParams.get('page') || '1');
   const sortBy = searchParams.get('sortBy') || 'serialNumber';
   const sortOrder = (searchParams.get('sortOrder') || 'asc') as 'asc' | 'desc';
 
-  // Local search input (not immediately applied)
+  const currentCacheKey = `${q}|${plotStatus}|${venture}|${lrsStatus}|${followUp}|${page}|${sortBy}|${sortOrder}`;
+
+  const [plots, setPlots] = useState<Plot[]>(() => {
+    return cachedPlotsData && cachedPlotsData.key === currentCacheKey ? cachedPlotsData.plots : (cachedPlotsData?.plots || []);
+  });
+  const [pagination, setPagination] = useState<PaginationInfo | null>(() => {
+    return cachedPlotsData && cachedPlotsData.key === currentCacheKey ? cachedPlotsData.pagination : (cachedPlotsData?.pagination || null);
+  });
+  const [loading, setLoading] = useState(plots.length === 0);
+  const [filters, setFilters] = useState(() => cachedFiltersData || {
+    plotStatuses: [...PLOT_STATUS_OPTIONS],
+    ventures: [] as string[],
+    lrsStatuses: [...LRS_STATUS_OPTIONS],
+  });
+
+  // Local search input
   const [searchInput, setSearchInput] = useState(q);
 
   useEffect(() => {
@@ -67,16 +89,28 @@ function PlotsPageContent() {
     if (plotStatus) params.set('plotStatus', plotStatus);
     if (venture) params.set('venture', venture);
     if (lrsStatus) params.set('lrsStatus', lrsStatus);
+    if (followUp) params.set('followUp', followUp);
     params.set('page', String(page));
     params.set('sortBy', sortBy);
     params.set('sortOrder', sortOrder);
+
+    // Only set loading if cache didn't have current key
+    if (!cachedPlotsData || cachedPlotsData.key !== currentCacheKey) {
+      setLoading(true);
+    }
 
     fetch(`/api/plots?${params}`)
       .then((r) => r.json())
       .then((data) => {
         if (!ignore) {
-          setPlots(data.plots || []);
-          setPagination(data.pagination);
+          const newPlots = data.plots || [];
+          setPlots(newPlots);
+          setPagination(data.pagination || null);
+          cachedPlotsData = {
+            plots: newPlots,
+            pagination: data.pagination || null,
+            key: currentCacheKey,
+          };
           setLoading(false);
         }
       })
@@ -87,14 +121,19 @@ function PlotsPageContent() {
     return () => {
       ignore = true;
     };
-  }, [q, plotStatus, venture, lrsStatus, page, sortBy, sortOrder]);
-
+  }, [q, plotStatus, venture, lrsStatus, followUp, page, sortBy, sortOrder, currentCacheKey]);
 
   // Load filter options
   useEffect(() => {
-    fetch('/api/filters')
-      .then((r) => r.json())
-      .then(setFilters);
+    if (!cachedFiltersData) {
+      fetch('/api/filters')
+        .then((r) => r.json())
+        .then((data) => {
+          cachedFiltersData = data;
+          setFilters(data);
+        })
+        .catch(() => {});
+    }
   }, []);
 
   const applySearch = () => {
@@ -242,6 +281,17 @@ function PlotsPageContent() {
               ))}
             </select>
 
+            <select
+              className="form-input filter-control"
+              style={{ flex: '1 1 150px', minWidth: '135px' }}
+              value={followUp}
+              onChange={(e) => applyFilter('followUp', e.target.value)}
+            >
+              <option value="">Follow up — All</option>
+              <option value="MEMBER">Member</option>
+              <option value="NOT_MEMBER">Not Member</option>
+            </select>
+
             <div style={{ display: 'flex', gap: '8px', flex: '1 1 auto', justifyContent: 'flex-end' }}>
               <button className="btn btn-primary btn-sm" style={{ flex: '1 1 auto', justifyContent: 'center' }} onClick={applySearch}>
                 Search
@@ -285,19 +335,20 @@ function PlotsPageContent() {
                     <th>Plot Area</th>
                     <th>Venture</th>
                     <th>Status</th>
+                    <th>Follow up</th>
                     <th style={{ textAlign: 'right' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan={7} style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                      <td colSpan={8} style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
                         Searching...
                       </td>
                     </tr>
                   ) : plots.length === 0 ? (
                     <tr>
-                      <td colSpan={7} style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                      <td colSpan={8} style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
                         No plots found matching your search.
                       </td>
                     </tr>
@@ -333,6 +384,47 @@ function PlotsPageContent() {
                             </span>
                           ) : (
                             <span style={{ color: '#94a3b8' }}>—</span>
+                          )}
+                        </td>
+                        <td>
+                          {plot.isMember ? (
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '3px 8px',
+                                borderRadius: '9999px',
+                                fontSize: '0.75rem',
+                                fontWeight: '600',
+                                background: '#ecfdf5',
+                                color: '#065f46',
+                                border: '1px solid #a7f3d0',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
+                              Member
+                            </span>
+                          ) : (
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '3px 8px',
+                                borderRadius: '9999px',
+                                fontSize: '0.75rem',
+                                fontWeight: '500',
+                                background: '#f8fafc',
+                                color: '#64748b',
+                                border: '1px solid #e2e8f0',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#cbd5e1' }} />
+                              Not Member
+                            </span>
                           )}
                         </td>
                         <td style={{ textAlign: 'right' }}>
@@ -394,10 +486,47 @@ function PlotsPageContent() {
                       {plot.plotArea || '—'}
                     </div>
                   </div>
-                  <div>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
                     {plot.plotStatus && (
                       <span className={`badge ${getStatusColor(plot.plotStatus)}`}>
                         {plot.plotStatus}
+                      </span>
+                    )}
+                    {plot.isMember ? (
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '2px 8px',
+                          borderRadius: '9999px',
+                          fontSize: '0.725rem',
+                          fontWeight: '600',
+                          background: '#ecfdf5',
+                          color: '#065f46',
+                          border: '1px solid #a7f3d0',
+                        }}
+                      >
+                        <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#10b981' }} />
+                        Member
+                      </span>
+                    ) : (
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '2px 8px',
+                          borderRadius: '9999px',
+                          fontSize: '0.725rem',
+                          fontWeight: '500',
+                          background: '#f8fafc',
+                          color: '#64748b',
+                          border: '1px solid #e2e8f0',
+                        }}
+                      >
+                        <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#cbd5e1' }} />
+                        Not Member
                       </span>
                     )}
                   </div>

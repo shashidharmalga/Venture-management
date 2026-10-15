@@ -70,6 +70,8 @@ function DetailItem({ label, value }: { label: string; value: React.ReactNode })
   );
 }
 
+const plotCache = new Map<string, Plot>();
+
 export default function PlotDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const [plot, setPlot] = useState<Plot | null>(null);
@@ -84,13 +86,24 @@ export default function PlotDetailPage({ params }: { params: Promise<{ id: strin
   const [imageSuccess, setImageSuccess] = useState('');
 
   const loadPlot = (id: string) => {
+    if (plotCache.has(id)) {
+      setPlot(plotCache.get(id)!);
+      setLoading(false);
+    }
     fetch(`/api/plots/${id}`)
       .then((r) => {
         if (!r.ok) throw new Error('Not found');
         return r.json();
       })
-      .then((data) => setPlot(data.plot))
-      .catch(() => setError('Plot not found'))
+      .then((data) => {
+        if (data.plot) {
+          plotCache.set(id, data.plot);
+          setPlot(data.plot);
+        }
+      })
+      .catch(() => {
+        if (!plotCache.has(id)) setError('Plot not found');
+      })
       .finally(() => setLoading(false));
   };
 

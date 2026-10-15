@@ -13,18 +13,21 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
+    const followUpRaw = searchParams.get('followUp') || searchParams.get('membershipStatus') || undefined;
     const params = searchSchema.parse({
       q: searchParams.get('q') || undefined,
       plotStatus: searchParams.get('plotStatus') || undefined,
       venture: searchParams.get('venture') || undefined,
       lrsStatus: searchParams.get('lrsStatus') || undefined,
+      followUp: followUpRaw,
+      membershipStatus: followUpRaw,
       page: searchParams.get('page') || 1,
       limit: searchParams.get('limit') || 20,
       sortBy: searchParams.get('sortBy') || 'serialNumber',
       sortOrder: searchParams.get('sortOrder') || 'asc',
     });
 
-    const { q, plotStatus, venture, lrsStatus, page, limit, sortBy, sortOrder } = params;
+    const { q, plotStatus, venture, lrsStatus, followUp, page, limit, sortBy, sortOrder } = params;
 
     // Build Prisma Where Clause
     const whereConditions: Prisma.PlotWhereInput[] = [];
@@ -45,6 +48,33 @@ export async function GET(request: NextRequest) {
       whereConditions.push({
         lrsStatus: { equals: lrsStatus.trim(), mode: 'insensitive' },
       });
+    }
+
+    // Follow-up / Membership Status filter
+    if (followUp && followUp.trim()) {
+      const normalized = followUp.trim().toUpperCase();
+      if (normalized === 'MEMBER') {
+        whereConditions.push({
+          payments: {
+            some: {
+              paymentType: 'MEMBERSHIP',
+            },
+          },
+        });
+      } else if (
+        normalized === 'NOT_MEMBER' ||
+        normalized === 'NOT MEMBER' ||
+        normalized === 'NON_MEMBER' ||
+        normalized === 'NON MEMBER'
+      ) {
+        whereConditions.push({
+          payments: {
+            none: {
+              paymentType: 'MEMBERSHIP',
+            },
+          },
+        });
+      }
     }
 
     if (q && q.trim()) {
@@ -92,37 +122,31 @@ export async function GET(request: NextRequest) {
         take: limit,
         include: {
           owner: true,
-          saleInfo: true,
           payments: {
-            orderBy: { createdAt: 'desc' },
-          },
-          images: {
             select: {
               id: true,
-              plotId: true,
-              fileName: true,
-              mimeType: true,
-              fileSize: true,
-              createdAt: true,
+              paymentType: true,
+              amount: true,
+              receiptDate: true,
             },
-            orderBy: { createdAt: 'desc' },
           },
         },
       }),
     ]);
 
-    // Format plots for client consumption
-    const formattedPlots = plotsList.map((plot) => ({
-      ...plot,
-      images: plot.images.map((img) => ({
-        ...img,
-        url: `/api/plots/${plot.id}/images/${img.id}`,
-      })),
-      payments: plot.payments.map((p) => ({
-        ...p,
-        amount: p.amount ? Number(p.amount) : null,
-      })),
-    }));
+    // Format plots for client consumption with fast membership detection
+    const formattedPlots = plotsList.map((plot) => {
+      const isMember = plot.payments.some((p) => p.paymentType === 'MEMBERSHIP');
+      return {
+        ...plot,
+        isMember,
+        membershipStatus: isMember ? 'Member' : 'Not Member',
+        payments: plot.payments.map((p) => ({
+          ...p,
+          amount: p.amount ? Number(p.amount) : null,
+        })),
+      };
+    });
 
     return NextResponse.json({
       plots: formattedPlots,

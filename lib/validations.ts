@@ -79,6 +79,8 @@ export const searchSchema = z.object({
   plotStatus: z.string().optional(),
   venture: z.string().optional(),
   lrsStatus: z.string().optional(),
+  followUp: z.string().optional(),
+  membershipStatus: z.string().optional(),
   page: z.coerce.number().default(1),
   limit: z.coerce.number().default(20),
   sortBy: z.string().default('serialNumber'),

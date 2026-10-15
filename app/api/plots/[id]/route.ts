@@ -54,7 +54,14 @@ export async function GET(
       })),
     };
 
-    return NextResponse.json({ plot: formattedPlot });
+    return NextResponse.json(
+      { plot: formattedPlot },
+      {
+        headers: {
+          'Cache-Control': 'private, max-age=30, stale-while-revalidate=120',
+        },
+      }
+    );
   } catch (error) {
     console.error('Get plot error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
