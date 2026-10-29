@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AppLayout from '@/components/AppLayout';
 import { getStatusColor, formatDate, formatCurrency } from '@/lib/utils';
+import { formatPaymentTypeDisplay } from '@/lib/constants';
 
 interface Payment {
   id: string;
@@ -443,9 +444,11 @@ export default function PlotDetailPage({ params }: { params: Promise<{ id: strin
                             ? 'bg-blue-100 text-blue-700'
                             : p.paymentType?.toLowerCase().includes('survey')
                             ? 'bg-purple-100 text-purple-700'
+                            : p.paymentType?.toLowerCase().includes('other')
+                            ? 'bg-amber-100 text-amber-800'
                             : 'bg-gray-100 text-gray-700'
                         }`}>
-                          {p.paymentType === 'MEMBERSHIP' ? 'Membership' : p.paymentType === 'SURVEY' ? 'Survey' : p.paymentType}
+                          {formatPaymentTypeDisplay(p.paymentType)}
                         </span>
                       </td>
                       <td>{p.payerName || '—'}</td>

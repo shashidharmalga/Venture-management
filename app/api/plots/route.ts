@@ -4,6 +4,7 @@ import { searchSchema, plotSchema } from '@/lib/validations';
 import { prisma } from '@/lib/prisma';
 import { createAuditLog } from '@/lib/audit';
 import { Prisma } from '@/generated/prisma';
+import { normalizePaymentTypeToEnum } from '@/lib/constants';
 
 export async function GET(request: NextRequest) {
   const user = authenticateRequest(request);
@@ -57,7 +58,7 @@ export async function GET(request: NextRequest) {
         whereConditions.push({
           payments: {
             some: {
-              paymentType: 'MEMBERSHIP',
+              paymentType: { in: ['MEMBERSHIP', 'MEMBERSHIP_AND_SURVEY'] },
             },
           },
         });
@@ -70,7 +71,7 @@ export async function GET(request: NextRequest) {
         whereConditions.push({
           payments: {
             none: {
-              paymentType: 'MEMBERSHIP',
+              paymentType: { in: ['MEMBERSHIP', 'MEMBERSHIP_AND_SURVEY'] },
             },
           },
         });
@@ -136,7 +137,7 @@ export async function GET(request: NextRequest) {
 
     // Format plots for client consumption with fast membership detection
     const formattedPlots = plotsList.map((plot) => {
-      const isMember = plot.payments.some((p) => p.paymentType === 'MEMBERSHIP');
+      const isMember = plot.payments.some((p) => p.paymentType === 'MEMBERSHIP' || p.paymentType === 'MEMBERSHIP_AND_SURVEY');
       return {
         ...plot,
         isMember,
@@ -238,10 +239,8 @@ export async function POST(request: NextRequest) {
           payments: data.payments && data.payments.length > 0
             ? {
                 create: data.payments.map((p) => {
-                  const typeUpper = p.paymentType.toUpperCase();
-                  const typeEnum = typeUpper === 'SURVEY' ? 'SURVEY' : 'MEMBERSHIP';
                   return {
-                    paymentType: typeEnum,
+                    paymentType: normalizePaymentTypeToEnum(p.paymentType),
                     payerName: p.payerName || null,
                     referenceNumber: p.referenceNumber || null,
                     amount:

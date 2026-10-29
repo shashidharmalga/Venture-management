@@ -3,6 +3,7 @@ import { authenticateRequest, extractPlotNumber } from '@/lib/utils';
 import { plotSchema } from '@/lib/validations';
 import { prisma } from '@/lib/prisma';
 import { createAuditLog } from '@/lib/audit';
+import { normalizePaymentTypeToEnum } from '@/lib/constants';
 
 export async function GET(
   request: NextRequest,
@@ -191,11 +192,9 @@ export async function PUT(
         if (data.payments.length > 0) {
           await tx.payment.createMany({
             data: data.payments.map((p) => {
-              const typeUpper = p.paymentType.toUpperCase();
-              const typeEnum = typeUpper === 'SURVEY' ? 'SURVEY' : 'MEMBERSHIP';
               return {
                 plotId: id,
-                paymentType: typeEnum,
+                paymentType: normalizePaymentTypeToEnum(p.paymentType),
                 payerName: p.payerName || null,
                 referenceNumber: p.referenceNumber || null,
                 amount:

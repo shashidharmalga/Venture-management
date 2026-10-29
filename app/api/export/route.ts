@@ -43,8 +43,9 @@ export async function GET(request: NextRequest) {
     });
 
     const rows = plotsList.map((plot) => {
-      const membership = plot.payments.find((p) => p.paymentType === 'MEMBERSHIP');
-      const survey = plot.payments.find((p) => p.paymentType === 'SURVEY');
+      const membership = plot.payments.find((p) => p.paymentType === 'MEMBERSHIP' || p.paymentType === 'MEMBERSHIP_AND_SURVEY');
+      const survey = plot.payments.find((p) => p.paymentType === 'SURVEY' || p.paymentType === 'MEMBERSHIP_AND_SURVEY');
+      const others = plot.payments.filter((p) => p.paymentType === 'OTHERS');
 
       return {
         'Serial number': plot.serialNumber,
@@ -72,6 +73,9 @@ export async function GET(request: NextRequest) {
         'Survey date & amount': survey
           ? `${survey.receiptDate ? new Date(survey.receiptDate).toLocaleDateString('en-IN') : ''} - ${survey.amount || ''}`
           : '',
+        'Other payments': others.length > 0
+          ? others.map((o) => `${o.receiptDate ? new Date(o.receiptDate).toLocaleDateString('en-IN') : ''} - ${o.amount || ''}${o.referenceNumber ? ` (${o.referenceNumber})` : ''}`).join('; ')
+          : '',
       };
     });
 
@@ -83,7 +87,7 @@ export async function GET(request: NextRequest) {
       { wch: 15 }, { wch: 25 }, { wch: 15 }, { wch: 20 }, { wch: 20 },
       { wch: 15 }, { wch: 20 }, { wch: 12 }, { wch: 15 }, { wch: 30 },
       { wch: 20 }, { wch: 20 }, { wch: 25 }, { wch: 10 }, { wch: 15 },
-      { wch: 15 }, { wch: 15 }, { wch: 25 }, { wch: 25 },
+      { wch: 15 }, { wch: 15 }, { wch: 25 }, { wch: 25 }, { wch: 30 },
     ];
 
     const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });

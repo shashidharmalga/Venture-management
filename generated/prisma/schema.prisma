@@ -130,6 +130,8 @@ model AuditLog {
 enum PaymentType {
   MEMBERSHIP
   SURVEY
+  OTHERS
+  MEMBERSHIP_AND_SURVEY
 }
 
 enum UserRole {

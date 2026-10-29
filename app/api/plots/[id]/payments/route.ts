@@ -3,6 +3,7 @@ import { authenticateRequest } from '@/lib/utils';
 import { prisma } from '@/lib/prisma';
 import { paymentItemSchema } from '@/lib/validations';
 import { createAuditLog } from '@/lib/audit';
+import { normalizePaymentTypeToEnum } from '@/lib/constants';
 
 // GET /api/plots/[id]/payments: List payments for a plot
 export async function GET(
@@ -71,8 +72,7 @@ export async function POST(
     }
 
     const data = parsed.data;
-    const paymentTypeUpper = data.paymentType.toUpperCase();
-    const paymentTypeEnum = paymentTypeUpper === 'SURVEY' ? 'SURVEY' : 'MEMBERSHIP';
+    const paymentTypeEnum = normalizePaymentTypeToEnum(data.paymentType);
 
     const payment = await prisma.payment.create({
       data: {

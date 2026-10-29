@@ -29,8 +29,8 @@ const normalizePaymentType = (t?: string): string => {
   if (!t) return 'Membership';
   if (t === 'MEMBERSHIP') return 'Membership';
   if (t === 'SURVEY') return 'Survey';
-  if (t === 'MEMBERSHIP_AND_SURVEY') return 'Membership & Survey';
-  if (t === 'OTHERS') return 'Others';
+  if (t === 'MEMBERSHIP_AND_SURVEY' || t === 'MEMBERSHIP & SURVEY') return 'Membership & Survey';
+  if (t === 'OTHERS' || t === 'OTHER') return 'Others';
   return t;
 };
 

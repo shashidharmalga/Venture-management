@@ -15,6 +15,7 @@ interface Stats {
   statsByLrs?: { lrsStatus: string | null; _count: { id: number } }[];
   membershipAmount?: number;
   surveyAmount?: number;
+  othersAmount?: number;
   totalCollections?: number;
 }
 
@@ -198,7 +199,9 @@ function ReportPieChart({
                 style={{
                   fontSize: '0.72rem',
                   fontWeight: '700',
-                  fill: activeSlice ? activeSlice.color : '#94a3b8',
+                  fill: activeSlice
+                    ? (activeSlice.color === '#eab308' ? '#a16207' : activeSlice.color)
+                    : '#94a3b8',
                   pointerEvents: 'none',
                 }}
               >
@@ -256,10 +259,27 @@ function ReportPieChart({
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-                    <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: '500' }}>
+                    <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: '600' }}>
                       {pct}%
                     </span>
-                    <span style={{ fontWeight: '800', color: '#0f172a', fontSize: '0.9rem', minWidth: '28px', textAlign: 'right' }}>
+                    <span
+                      style={{
+                        fontWeight: '800',
+                        color:
+                          item.color === '#eab308'
+                            ? '#854d0e'
+                            : item.color === '#4ade80'
+                            ? '#166534'
+                            : item.color,
+                        backgroundColor: `${item.color}25`,
+                        border: `1px solid ${item.color}50`,
+                        fontSize: '0.85rem',
+                        minWidth: '32px',
+                        textAlign: 'center',
+                        padding: '2px 8px',
+                        borderRadius: '6px',
+                      }}
+                    >
                       {item.count}
                     </span>
                     {item.filterUrl && (
@@ -306,18 +326,18 @@ const STATUS_COLOR_MAP: Record<string, string> = {
 };
 
 const VENTURE_PALETTE = [
-  '#2563eb',
-  '#3b82f6',
-  '#06b6d4',
-  '#10b981',
-  '#f59e0b',
-  '#8b5cf6',
-  '#ec4899',
-  '#6366f1',
-  '#14b8a6',
-  '#f97316',
-  '#64748b',
-  '#475569',
+  '#2563eb', // Royal Blue
+  '#10b981', // Emerald Green
+  '#f59e0b', // Amber / Gold
+  '#8b5cf6', // Violet / Purple
+  '#ec4899', // Pink / Magenta
+  '#06b6d4', // Bright Cyan
+  '#f97316', // Sunset Orange
+  '#14b8a6', // Teal
+  '#6366f1', // Indigo
+  '#84cc16', // Lime Green
+  '#e11d48', // Crimson Red
+  '#64748b', // Slate Gray
 ];
 
 export default function ReportsPage() {
@@ -399,12 +419,32 @@ export default function ReportsPage() {
 
   const venturePieData: SliceItem[] = useMemo(() => {
     if (!stats) return [];
-    return stats.statsByVenture.map((v, idx) => ({
-      label: v.venture || '(Unspecified)',
-      count: v._count.id,
-      color: VENTURE_PALETTE[idx % VENTURE_PALETTE.length],
-      filterUrl: `/plots?venture=${encodeURIComponent(v.venture || '')}`,
-    }));
+    let shamshabadCount = 0;
+    let otherCount = 0;
+    const SHAMSHABAD_YELLOWS = ['#eab308', '#facc15', '#ca8a04'];
+    const OTHER_LIGHT_GREENS = ['#4ade80', '#86efac', '#34d399', '#a7f3d0'];
+
+    return stats.statsByVenture.map((v) => {
+      const rawName = (v.venture || '').trim();
+      const label = rawName || '(Unspecified)';
+      const lower = label.toLowerCase();
+
+      let color: string;
+      if (lower.includes('shamshabad')) {
+        color = SHAMSHABAD_YELLOWS[shamshabadCount % SHAMSHABAD_YELLOWS.length];
+        shamshabadCount++;
+      } else {
+        color = OTHER_LIGHT_GREENS[otherCount % OTHER_LIGHT_GREENS.length];
+        otherCount++;
+      }
+
+      return {
+        label,
+        count: v._count.id,
+        color,
+        filterUrl: `/plots?venture=${encodeURIComponent(v.venture || '')}`,
+      };
+    });
   }, [stats]);
 
   const fencingPieData: SliceItem[] = useMemo(() => {
@@ -427,16 +467,35 @@ export default function ReportsPage() {
   const lrsPieData: SliceItem[] = useMemo(() => {
     if (!stats?.statsByLrs) return [];
     return stats.statsByLrs.map((l) => {
-      const lower = (l.lrsStatus || '').toLowerCase();
-      const color = lower.includes('approved')
-        ? '#16a34a'
-        : lower.includes('applied') || lower.includes('pending')
-        ? '#2563eb'
-        : '#94a3b8';
+      const raw = (l.lrsStatus || '').trim().toLowerCase();
+      const label = l.lrsStatus?.trim() || 'Not Applied';
+
+      let color = '#94a3b8';
+      if (raw === 'not applied' || raw.includes('not applied') || raw.includes('not_applied')) {
+        color = '#64748b'; // Slate Grey (clearly distinct from Applied!)
+      } else if (raw === 'applied') {
+        color = '#2563eb'; // Royal Blue
+      } else if (raw.includes('approved') || raw.includes('regularized')) {
+        color = '#10b981'; // Emerald Green
+      } else if (raw.includes('rejected')) {
+        color = '#ef4444'; // Red
+      } else if (raw.includes('l1')) {
+        color = '#06b6d4'; // Cyan
+      } else if (raw.includes('l2')) {
+        color = '#f59e0b'; // Amber
+      } else if (raw.includes('l3')) {
+        color = '#ea580c'; // Deep Orange
+      } else if (raw.includes('l4')) {
+        color = '#8b5cf6'; // Violet
+      } else if (raw.includes('pending')) {
+        color = '#f59e0b'; // Amber
+      }
+
       return {
-        label: l.lrsStatus || 'Not Applied',
+        label,
         count: l._count.id,
         color,
+        filterUrl: `/plots?lrsStatus=${encodeURIComponent(l.lrsStatus || '')}`,
       };
     });
   }, [stats]);
@@ -857,6 +916,22 @@ export default function ReportsPage() {
                         {formatCurrency(stats.surveyAmount || 0)}
                       </div>
                     </div>
+
+                    {(stats.othersAmount || 0) > 0 && (
+                      <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                          <div style={{ color: '#64748b', fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase' }}>
+                            Other Fees & Payments
+                          </div>
+                          <div style={{ fontSize: '0.78rem', color: '#d97706', fontWeight: '500', marginTop: '2px' }}>
+                            Miscellaneous collections
+                          </div>
+                        </div>
+                        <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#0f172a' }}>
+                          {formatCurrency(stats.othersAmount || 0)}
+                        </div>
+                      </div>
+                    )}
 
                     <div style={{ background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)', border: '1px solid #bfdbfe', borderRadius: '10px', padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>

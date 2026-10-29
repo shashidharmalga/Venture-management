@@ -55,7 +55,9 @@ export type AuditLog = $Result.DefaultSelection<Prisma.$AuditLogPayload>
 export namespace $Enums {
   export const PaymentType: {
   MEMBERSHIP: 'MEMBERSHIP',
-  SURVEY: 'SURVEY'
+  SURVEY: 'SURVEY',
+  OTHERS: 'OTHERS',
+  MEMBERSHIP_AND_SURVEY: 'MEMBERSHIP_AND_SURVEY'
 };
 
 export type PaymentType = (typeof PaymentType)[keyof typeof PaymentType]

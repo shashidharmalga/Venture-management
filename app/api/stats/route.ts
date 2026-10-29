@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
         where: {
           payments: {
             some: {
-              paymentType: 'MEMBERSHIP',
+              paymentType: { in: ['MEMBERSHIP', 'MEMBERSHIP_AND_SURVEY'] },
             },
           },
         },
@@ -93,10 +93,18 @@ export async function GET(request: NextRequest) {
 
     let membershipAmount = 0;
     let surveyAmount = 0;
+    let othersAmount = 0;
+    let totalCollections = 0;
     for (const p of paymentGroups) {
       const val = p._sum.amount ? Number(p._sum.amount) : 0;
-      if (p.paymentType === 'MEMBERSHIP') membershipAmount = val;
-      if (p.paymentType === 'SURVEY') surveyAmount = val;
+      totalCollections += val;
+      if (p.paymentType === 'MEMBERSHIP') membershipAmount += val;
+      if (p.paymentType === 'SURVEY') surveyAmount += val;
+      if (p.paymentType === 'OTHERS') othersAmount += val;
+      if (p.paymentType === 'MEMBERSHIP_AND_SURVEY') {
+        membershipAmount += val / 2;
+        surveyAmount += val / 2;
+      }
     }
 
     cachedStats = {
@@ -109,7 +117,8 @@ export async function GET(request: NextRequest) {
       statsByLrs,
       membershipAmount,
       surveyAmount,
-      totalCollections: membershipAmount + surveyAmount,
+      othersAmount,
+      totalCollections,
     };
     lastStatsTime = Date.now();
 

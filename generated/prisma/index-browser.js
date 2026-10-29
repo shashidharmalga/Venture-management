@@ -227,7 +227,9 @@ exports.Prisma.JsonNullValueFilter = {
 };
 exports.PaymentType = exports.$Enums.PaymentType = {
   MEMBERSHIP: 'MEMBERSHIP',
-  SURVEY: 'SURVEY'
+  SURVEY: 'SURVEY',
+  OTHERS: 'OTHERS',
+  MEMBERSHIP_AND_SURVEY: 'MEMBERSHIP_AND_SURVEY'
 };
 
 exports.UserRole = exports.$Enums.UserRole = {
